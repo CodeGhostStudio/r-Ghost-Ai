@@ -31,10 +31,20 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
   return (
     <div className="space-y-6 pb-4">
       <section>
-        <h3 className="px-1 pb-2 text-xs font-medium text-zinc-400">Gemini API Key (BYOK)</h3>
+        <div className="flex items-center justify-between px-1 pb-2">
+          <h3 className="text-xs font-medium text-zinc-400">Gemini API Key (BYOK)</h3>
+          {config.customApiKey && config.customApiKey.trim().length > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#30d158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#30d158]">
+              <Check className="h-3 w-3" />
+              Custom Key Active
+            </span>
+          ) : (
+            <span className="text-[10px] font-medium text-zinc-500">Using Default Key</span>
+          )}
+        </div>
         <div className="rounded-2xl bg-[#1c1c1e] p-4 space-y-3">
           <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-            <KeyRound className="h-4 w-4 text-zinc-400" />
+            <KeyRound className={`h-4 w-4 ${config.customApiKey?.trim() ? 'text-[#30d158]' : 'text-zinc-400'}`} />
             <span>Enter Your Gemini API Key</span>
           </div>
           <input
