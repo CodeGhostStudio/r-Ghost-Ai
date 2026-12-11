@@ -1,0 +1,388 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator access record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global admin-controlled default configuration for Gemini model, system structure, and runtime behavior.",
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "thinkingLevel": {
+          "type": "string",
+          "enum": ["MINIMAL", "LOW", "MEDIUM", "HIGH"]
+        },
+        "streaming": {
+          "type": "boolean"
+        },
+        "markdownEnabled": {
+          "type": "boolean"
+        },
+        "saveHistory": {
+          "type": "boolean"
+        },
+        "systemInstruction": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "structuralRules": {
+          "type": "array",
+          "description": "Ordered system rules (max 20 items)."
+        },
+        "outputFormat": {
+          "type": "string",
+          "enum": ["prose", "bullets", "json", "custom"]
+        },
+        "customFormatTemplate": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "activePersonaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "model",
+        "thinkingLevel",
+        "streaming",
+        "markdownEnabled",
+        "saveHistory",
+        "systemInstruction",
+        "structuralRules",
+        "outputFormat",
+        "customFormatTemplate",
+        "activePersonaId",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "UserWorkspaceConfig": {
+      "title": "UserWorkspaceConfig",
+      "description": "Per-user workspace settings for model selection, system structure, and active persona.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "thinkingLevel": {
+          "type": "string",
+          "enum": ["MINIMAL", "LOW", "MEDIUM", "HIGH"]
+        },
+        "streaming": {
+          "type": "boolean"
+        },
+        "markdownEnabled": {
+          "type": "boolean"
+        },
+        "saveHistory": {
+          "type": "boolean"
+        },
+        "systemInstruction": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "structuralRules": {
+          "type": "array",
+          "description": "Ordered system rules (max 20 items)."
+        },
+        "outputFormat": {
+          "type": "string",
+          "enum": ["prose", "bullets", "json", "custom"]
+        },
+        "customFormatTemplate": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "activePersonaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "model",
+        "thinkingLevel",
+        "streaming",
+        "markdownEnabled",
+        "saveHistory",
+        "systemInstruction",
+        "structuralRules",
+        "outputFormat",
+        "customFormatTemplate",
+        "activePersonaId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Persona": {
+      "title": "Persona",
+      "description": "Custom user-defined AI persona profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "instructions": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "conciseness": {
+          "type": "integer"
+        },
+        "formality": {
+          "type": "integer"
+        },
+        "creativity": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "role",
+        "instructions",
+        "conciseness",
+        "formality",
+        "creativity",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "User-owned conversation thread.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "personaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "personaId",
+        "model",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message inside a user-owned chat session.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32000
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "chatId", "role", "content", "model", "createdAt"]
+    },
+    "RedditEntry": {
+      "title": "RedditEntry",
+      "description": "Tracked Reddit post, reply, or follow-up entry with subreddit and comment URL.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chatId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subreddit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "replyMode": {
+          "type": "string",
+          "enum": ["new_post", "reply_back", "follow_up"]
+        },
+        "commentUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "posted", "waiting", "replied"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "chatId",
+        "subreddit",
+        "replyMode",
+        "commentUrl",
+        "note",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role registry documents."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global admin-managed default chatbot configuration."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserWorkspaceConfig" },
+      "description": "User-scoped workspace configuration."
+    },
+    "/users/{userId}/personas/{personaId}": {
+      "schema": { "$ref": "#/entities/Persona" },
+      "description": "User-scoped custom AI personas."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "User-scoped chat conversation metadata."
+    },
+    "/users/{userId}/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a specific chat session."
+    },
+    "/users/{userId}/redditEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/RedditEntry" },
+      "description": "Saved Reddit threads, subreddits, comment URLs, and reply tracking state."
+    }
+  }
+}

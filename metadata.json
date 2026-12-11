@@ -1,0 +1,6 @@
+{
+  "name": "r/Ghost Ai",
+  "description": "r/Ghost Ai — Apple-styled full-screen PWA chatbot with custom system structure, human-voice personas, and Firebase backend.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

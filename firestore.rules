@@ -1,0 +1,324 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'codeghostdev@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidThinkingLevel(level) {
+      return level is string && level.size() <= 16 && (
+        level == 'MINIMAL' || level == 'LOW' || level == 'MEDIUM' || level == 'HIGH'
+      );
+    }
+
+    function isValidOutputFormat(format) {
+      return format is string && format.size() <= 16 && (
+        format == 'prose' || format == 'bullets' || format == 'json' || format == 'custom'
+      );
+    }
+
+    function isValidRulesList(rules) {
+      return rules is list &&
+        rules.size() <= 20 &&
+        (rules.size() == 0 || (rules[0] is string && rules[0].size() <= 400));
+    }
+
+    function isValidAdminRecord(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 254 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+          'model', 'thinkingLevel', 'streaming', 'markdownEnabled', 'saveHistory',
+          'systemInstruction', 'structuralRules', 'outputFormat', 'customFormatTemplate',
+          'activePersonaId', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'model', 'thinkingLevel', 'streaming', 'markdownEnabled', 'saveHistory',
+          'systemInstruction', 'structuralRules', 'outputFormat', 'customFormatTemplate',
+          'activePersonaId', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 64 &&
+        isValidThinkingLevel(data.thinkingLevel) &&
+        data.streaming is bool &&
+        data.markdownEnabled is bool &&
+        data.saveHistory is bool &&
+        data.systemInstruction is string && data.systemInstruction.size() <= 8000 &&
+        isValidRulesList(data.structuralRules) &&
+        isValidOutputFormat(data.outputFormat) &&
+        data.customFormatTemplate is string && data.customFormatTemplate.size() <= 2000 &&
+        data.activePersonaId is string && data.activePersonaId.size() <= 128 &&
+        isValidId(data.updatedBy) && data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserWorkspaceConfig(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'model', 'thinkingLevel', 'streaming', 'markdownEnabled', 'saveHistory',
+          'systemInstruction', 'structuralRules', 'outputFormat', 'customFormatTemplate',
+          'activePersonaId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'model', 'thinkingLevel', 'streaming', 'markdownEnabled', 'saveHistory',
+          'systemInstruction', 'structuralRules', 'outputFormat', 'customFormatTemplate',
+          'activePersonaId', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) && data.ownerId == userId &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 64 &&
+        isValidThinkingLevel(data.thinkingLevel) &&
+        data.streaming is bool &&
+        data.markdownEnabled is bool &&
+        data.saveHistory is bool &&
+        data.systemInstruction is string && data.systemInstruction.size() <= 8000 &&
+        isValidRulesList(data.structuralRules) &&
+        isValidOutputFormat(data.outputFormat) &&
+        data.customFormatTemplate is string && data.customFormatTemplate.size() <= 2000 &&
+        data.activePersonaId is string && data.activePersonaId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPersona(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'role', 'instructions',
+          'conciseness', 'formality', 'creativity', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'role', 'instructions',
+          'conciseness', 'formality', 'creativity', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) && data.ownerId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.role is string && data.role.size() <= 120 &&
+        data.instructions is string && data.instructions.size() <= 4000 &&
+        data.conciseness is int && data.conciseness >= 0 && data.conciseness <= 100 &&
+        data.formality is int && data.formality >= 0 && data.formality <= 100 &&
+        data.creativity is int && data.creativity >= 0 && data.creativity <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChatSession(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'personaId', 'model', 'messageCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'title', 'personaId', 'model', 'messageCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) && data.ownerId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.personaId is string && data.personaId.size() <= 128 &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 64 &&
+        data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId, chatId) {
+      return data.keys().hasAll(['ownerId', 'chatId', 'role', 'content', 'model', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'chatId', 'role', 'content', 'model', 'createdAt']) &&
+        isValidId(data.ownerId) && data.ownerId == userId &&
+        isValidId(data.chatId) && data.chatId == chatId &&
+        data.role is string && data.role.size() <= 16 && (data.role == 'user' || data.role == 'assistant') &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 32000 &&
+        data.model is string && data.model.size() <= 64 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidRedditEntry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'chatId', 'subreddit', 'replyMode', 'commentUrl', 'note', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'chatId', 'subreddit', 'replyMode', 'commentUrl', 'note', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) && data.ownerId == userId &&
+        data.chatId is string && data.chatId.size() <= 128 &&
+        data.subreddit is string && data.subreddit.size() >= 1 && data.subreddit.size() <= 64 &&
+        data.replyMode is string && data.replyMode.size() <= 20 && (
+          data.replyMode == 'new_post' || data.replyMode == 'reply_back' || data.replyMode == 'follow_up'
+        ) &&
+        data.commentUrl is string && data.commentUrl.size() <= 500 &&
+        data.note is string && data.note.size() <= 2000 &&
+        data.status is string && data.status.size() <= 16 && (
+          data.status == 'draft' || data.status == 'posted' || data.status == 'waiting' || data.status == 'replied'
+        ) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isAdmin() &&
+        isValidAdminRecord(incoming(), userId) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /appConfig/{configId} {
+      allow get: if isValidId(configId) && isVerifiedUser();
+      allow list: if false;
+      allow create: if isValidId(configId) &&
+        isAdmin() &&
+        isValidAppConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(configId) &&
+        isAdmin() &&
+        isValidAppConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'model', 'thinkingLevel', 'streaming', 'markdownEnabled', 'saveHistory',
+          'systemInstruction', 'structuralRules', 'outputFormat', 'customFormatTemplate',
+          'activePersonaId', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isValidId(userId) && isValidId(settingId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId) && isValidId(settingId) &&
+        isOwner(userId) &&
+        isValidUserWorkspaceConfig(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidId(settingId) &&
+        isValidUserWorkspaceConfig(incoming(), userId) &&
+        (isOwner(userId) || isAdmin()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'model', 'thinkingLevel', 'streaming', 'markdownEnabled', 'saveHistory',
+          'systemInstruction', 'structuralRules', 'outputFormat', 'customFormatTemplate',
+          'activePersonaId', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(settingId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /users/{userId}/personas/{personaId} {
+      allow get: if isValidId(userId) && isValidId(personaId) && (isOwner(userId) || isAdmin());
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(personaId) &&
+        isOwner(userId) &&
+        isValidPersona(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidId(personaId) &&
+        isValidPersona(incoming(), userId) &&
+        (isOwner(userId) || isAdmin()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'instructions', 'conciseness', 'formality', 'creativity', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(personaId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /users/{userId}/chats/{chatId} {
+      allow get: if isValidId(userId) && isValidId(chatId) && (isOwner(userId) || isAdmin());
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(chatId) &&
+        isOwner(userId) &&
+        isValidChatSession(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidId(chatId) &&
+        isValidChatSession(incoming(), userId) &&
+        (isOwner(userId) || isAdmin()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'model', 'personaId', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'messageCount', 'model', 'personaId', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isValidId(chatId) && (isOwner(userId) || isAdmin());
+
+      match /messages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(chatId) && isValidId(messageId) &&
+          (isOwner(userId) || isAdmin()) &&
+          get(/databases/$(database)/documents/users/$(userId)/chats/$(chatId)).data.ownerId == userId;
+        allow list: if isValidId(userId) && isValidId(chatId) &&
+          isOwner(userId) &&
+          resource.data.ownerId == request.auth.uid &&
+          resource.data.chatId == chatId &&
+          get(/databases/$(database)/documents/users/$(userId)/chats/$(chatId)).data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(chatId) && isValidId(messageId) &&
+          isOwner(userId) &&
+          isValidChatMessage(incoming(), userId, chatId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)/chats/$(chatId)) &&
+          get(/databases/$(database)/documents/users/$(userId)/chats/$(chatId)).data.ownerId == request.auth.uid;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(chatId) && isValidId(messageId) &&
+          (isOwner(userId) || isAdmin()) &&
+          get(/databases/$(database)/documents/users/$(userId)/chats/$(chatId)).data.ownerId == userId;
+      }
+    }
+
+    match /users/{userId}/redditEntries/{entryId} {
+      allow get: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(entryId) &&
+        isOwner(userId) &&
+        isValidRedditEntry(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isValidId(entryId) &&
+        isValidRedditEntry(incoming(), userId) &&
+        (isOwner(userId) || isAdmin()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'subreddit', 'replyMode', 'commentUrl', 'note', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+    }
+  }
+}
