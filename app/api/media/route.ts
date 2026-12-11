@@ -14,6 +14,7 @@ interface MediaRequestBody {
   audioModel?: 'lyria-3-clip-preview' | 'lyria-3-pro-preview';
   referenceImageData?: string;
   referenceImageMimeType?: string;
+  customApiKey?: string;
 }
 
 function getAiClient(apiKey: string) {
@@ -31,14 +32,14 @@ function formatMediaError(error: unknown): { message: string; status: number } {
   const raw = error instanceof Error ? error.message : 'Media generation failed.';
   if (raw.includes('API_KEY_INVALID') || raw.includes('PERMISSION_DENIED')) {
     return {
-      message: 'Invalid or unauthorized Gemini API key. Check your key in Settings > Secrets.',
+      message: 'Invalid or unauthorized Gemini API key. Check your key in Admin Settings.',
       status: 403,
     };
   }
   if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
     return {
       message:
-        'A billing-enabled Gemini API key is required for this model or quota was reached. Select a key in Settings > Secrets.',
+        'A billing-enabled Gemini API key is required for this model or quota was reached. Check your key in Admin Settings.',
       status: 429,
     };
   }
@@ -47,18 +48,19 @@ function formatMediaError(error: unknown): { message: string; status: number } {
 
 export async function POST(req: NextRequest) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const body = (await req.json()) as MediaRequestBody;
+    const apiKey = (body.customApiKey && body.customApiKey.trim()) || process.env.GEMINI_API_KEY;
+
     if (!apiKey) {
       return NextResponse.json(
         {
           error:
-            'GEMINI_API_KEY is not configured. Select a Gemini key in Settings > Secrets (or set GEMINI_API_KEY in Vercel Environment Variables).',
+            'GEMINI_API_KEY is not configured. Enter your API key in Admin Settings (or configure GEMINI_API_KEY).',
         },
         { status: 500 }
       );
     }
 
-    const body = (await req.json()) as MediaRequestBody;
     const kind = body.kind;
     const prompt = typeof body.prompt === 'string' ? body.prompt.trim().slice(0, 4000) : '';
 

@@ -57,6 +57,7 @@ export interface WorkspaceConfig {
   outputFormat: OutputFormatOption;
   customFormatTemplate: string;
   activePersonaId: string;
+  customApiKey: string;
 }
 
 export interface Persona {
@@ -130,6 +131,7 @@ export const DEFAULT_WORKSPACE_CONFIG: WorkspaceConfig = {
   outputFormat: 'prose',
   customFormatTemplate: '',
   activePersonaId: '',
+  customApiKey: '',
 };
 
 export const MODEL_OPTIONS = [

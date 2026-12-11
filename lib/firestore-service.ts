@@ -51,6 +51,7 @@ function sanitizeConfig(config: WorkspaceConfig): WorkspaceConfig {
     outputFormat: config.outputFormat || 'prose',
     customFormatTemplate: String(config.customFormatTemplate || '').slice(0, 2000),
     activePersonaId: String(config.activePersonaId || '').slice(0, 128),
+    customApiKey: String(config.customApiKey || '').trim().slice(0, 200),
   };
 }
 

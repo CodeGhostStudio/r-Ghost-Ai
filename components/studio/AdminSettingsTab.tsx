@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Check, RotateCcw } from 'lucide-react';
+import { Check, KeyRound, RotateCcw } from 'lucide-react';
 import { MODEL_OPTIONS, ThinkingLevelOption, WorkspaceConfig } from '@/types/studio';
 import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 
@@ -30,6 +30,27 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
 
   return (
     <div className="space-y-6 pb-4">
+      <section>
+        <h3 className="px-1 pb-2 text-xs font-medium text-zinc-400">Gemini API Key (BYOK)</h3>
+        <div className="rounded-2xl bg-[#1c1c1e] p-4 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+            <KeyRound className="h-4 w-4 text-zinc-400" />
+            <span>Enter Your Gemini API Key</span>
+          </div>
+          <input
+            type="password"
+            value={config.customApiKey}
+            onChange={(e) => onChange({ ...config, customApiKey: e.target.value })}
+            placeholder="AIzaSy..."
+            aria-label="Custom Gemini API Key"
+            className="min-h-[44px] w-full rounded-xl border border-white/[0.08] bg-[#141417] px-3 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+          />
+          <p className="text-[11px] leading-relaxed text-zinc-500">
+            Your key is used exclusively for generating responses, images, videos, and music. If left blank, the environment default key is used.
+          </p>
+        </div>
+      </section>
+
       <section>
         <h3 className="px-1 pb-2 text-xs font-medium text-zinc-400">Model & Reasoning</h3>
         <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e]">

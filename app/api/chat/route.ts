@@ -13,6 +13,7 @@ interface ChatRequestBody {
   systemInstruction?: string;
   outputFormat?: 'prose' | 'bullets' | 'json' | 'custom';
   streaming?: boolean;
+  customApiKey?: string;
 }
 
 function getAiClient(apiKey: string) {
@@ -53,14 +54,14 @@ function formatGeminiError(error: unknown): { message: string; status: number } 
   const raw = error instanceof Error ? error.message : 'Gemini request failed.';
   if (raw.includes('API_KEY_INVALID') || raw.includes('PERMISSION_DENIED')) {
     return {
-      message: 'Invalid or unauthorized Gemini API key. Check your key in Settings > Secrets.',
+      message: 'Invalid or unauthorized Gemini API key. Check your key in Admin Settings.',
       status: 403,
     };
   }
   if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
     return {
       message:
-        'Gemini API quota reached or paid key required for this model. Select a billing-enabled key in Settings > Secrets.',
+        'Gemini API quota reached or paid key required for this model. Check your key in Admin Settings.',
       status: 429,
     };
   }
@@ -69,12 +70,14 @@ function formatGeminiError(error: unknown): { message: string; status: number } 
 
 export async function POST(req: NextRequest) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const body = (await req.json()) as ChatRequestBody;
+    const apiKey = (body.customApiKey && body.customApiKey.trim()) || process.env.GEMINI_API_KEY;
+
     if (!apiKey) {
       return NextResponse.json(
         {
           error:
-            'GEMINI_API_KEY is not configured. Select a Gemini key in Settings > Secrets (or set GEMINI_API_KEY in Vercel Environment Variables).',
+            'GEMINI_API_KEY is not configured. Enter your API key in Admin Settings (or configure GEMINI_API_KEY).',
         },
         { status: 500 }
       );
@@ -82,7 +85,6 @@ export async function POST(req: NextRequest) {
 
     const ai = getAiClient(apiKey);
 
-    const body = (await req.json()) as ChatRequestBody;
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (messages.length === 0) {
       return NextResponse.json({ error: 'At least one message is required.' }, { status: 400 });
