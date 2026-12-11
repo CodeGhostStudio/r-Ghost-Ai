@@ -41,7 +41,7 @@ function sanitizeRules(rules: string[]): string[] {
 
 function sanitizeConfig(config: WorkspaceConfig): WorkspaceConfig {
   return {
-    model: (config.model || 'gemini-4-hydrogen').trim().slice(0, 64) || 'gemini-4-hydrogen',
+    model: (config.model || 'gpt-4o-mini').trim().slice(0, 64) || 'gpt-4o-mini',
     thinkingLevel: config.thinkingLevel || 'LOW',
     streaming: Boolean(config.streaming),
     markdownEnabled: Boolean(config.markdownEnabled),
@@ -51,7 +51,7 @@ function sanitizeConfig(config: WorkspaceConfig): WorkspaceConfig {
     outputFormat: config.outputFormat || 'prose',
     customFormatTemplate: String(config.customFormatTemplate || '').slice(0, 2000),
     activePersonaId: String(config.activePersonaId || '').slice(0, 128),
-    customApiKey: String(config.customApiKey || '').trim().slice(0, 200),
+    openAiApiKey: String(config.openAiApiKey || '').trim().slice(0, 200),
   };
 }
 

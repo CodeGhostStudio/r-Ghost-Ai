@@ -105,8 +105,8 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
                 }
                 className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
               >
-                <option value="gemini-3.1-flash-lite-image">Flash Image</option>
-                <option value="gemini-nano-banana-3">Nano Banana 3</option>
+                <option value="dall-e-3">DALL-E 3</option>
+                <option value="dall-e-2">DALL-E 2</option>
               </select>
 
               <select
@@ -120,37 +120,17 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
                 }
                 className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
               >
-                <option value="1:1">1:1</option>
-                <option value="16:9">16:9</option>
-                <option value="9:16">9:16</option>
-                <option value="4:3">4:3</option>
-                <option value="3:4">3:4</option>
+                <option value="1:1">1:1 Square</option>
+                <option value="16:9">16:9 Widescreen</option>
+                <option value="9:16">9:16 Portrait</option>
               </select>
-
-              {mediaOptions.imageModel === 'gemini-nano-banana-3' && (
-                <select
-                  aria-label="Image resolution"
-                  value={mediaOptions.imageSize}
-                  onChange={(e) =>
-                    onChangeMediaOptions({
-                      ...mediaOptions,
-                      imageSize: e.target.value as MediaOptions['imageSize'],
-                    })
-                  }
-                  className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
-                >
-                  <option value="1K">1K</option>
-                  <option value="2K">2K</option>
-                  <option value="4K">4K</option>
-                </select>
-              )}
             </>
           )}
 
           {generationKind === 'video' && (
             <>
               <span className="rounded-lg bg-white/[0.06] px-2 py-1 font-medium text-zinc-200">
-                Flow · Omni Flash
+                OpenAI Video Gen
               </span>
               <select
                 aria-label="Video aspect ratio"
@@ -181,26 +161,12 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
                 <option value="10s">10s</option>
                 <option value="15s">15s</option>
               </select>
-              <select
-                aria-label="Video resolution"
-                value={mediaOptions.videoResolution}
-                onChange={(e) =>
-                  onChangeMediaOptions({
-                    ...mediaOptions,
-                    videoResolution: e.target.value as MediaOptions['videoResolution'],
-                  })
-                }
-                className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
-              >
-                <option value="720p">720p</option>
-                <option value="1080p">1080p</option>
-              </select>
             </>
           )}
 
           {generationKind === 'audio' && (
             <select
-              aria-label="Flow Music model"
+              aria-label="Audio TTS model"
               value={mediaOptions.audioModel}
               onChange={(e) =>
                 onChangeMediaOptions({
@@ -210,8 +176,8 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
               }
               className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
             >
-              <option value="lyria-3-clip-preview">Flow Music · 30s Clip</option>
-              <option value="lyria-3-pro-preview">Flow Music · Full Track</option>
+              <option value="tts-1">OpenAI TTS · Standard</option>
+              <option value="tts-1-hd">OpenAI TTS · HD</option>
             </select>
           )}
 

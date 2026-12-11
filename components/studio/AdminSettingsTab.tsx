@@ -32,11 +32,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
     <div className="space-y-6 pb-4">
       <section>
         <div className="flex items-center justify-between px-1 pb-2">
-          <h3 className="text-xs font-medium text-zinc-400">Gemini API Key (BYOK)</h3>
-          {config.customApiKey && config.customApiKey.trim().length > 0 ? (
+          <h3 className="text-xs font-medium text-zinc-400">OpenAI API Key (BYOK)</h3>
+          {config.openAiApiKey && config.openAiApiKey.trim().length > 0 ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#30d158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#30d158]">
               <Check className="h-3 w-3" />
-              Custom Key Active
+              OpenAI Key Active
             </span>
           ) : (
             <span className="text-[10px] font-medium text-zinc-500">Using Default Key</span>
@@ -44,19 +44,19 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
         </div>
         <div className="rounded-2xl bg-[#1c1c1e] p-4 space-y-3">
           <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-            <KeyRound className={`h-4 w-4 ${config.customApiKey?.trim() ? 'text-[#30d158]' : 'text-zinc-400'}`} />
-            <span>Enter Your Gemini API Key</span>
+            <KeyRound className={`h-4 w-4 ${config.openAiApiKey?.trim() ? 'text-[#30d158]' : 'text-zinc-400'}`} />
+            <span>Enter Your OpenAI API Key (sk-...)</span>
           </div>
           <input
             type="password"
-            value={config.customApiKey}
-            onChange={(e) => onChange({ ...config, customApiKey: e.target.value })}
-            placeholder="AIzaSy..."
-            aria-label="Custom Gemini API Key"
+            value={config.openAiApiKey}
+            onChange={(e) => onChange({ ...config, openAiApiKey: e.target.value })}
+            placeholder="sk-..."
+            aria-label="Custom OpenAI API Key"
             className="min-h-[44px] w-full rounded-xl border border-white/[0.08] bg-[#141417] px-3 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
           />
           <p className="text-[11px] leading-relaxed text-zinc-500">
-            Your key is used exclusively for generating responses, images, videos, and music. If left blank, the environment default key is used.
+            Your key is used exclusively for GPT-4o Mini (best free compatible agent), GPT-4o, and DALL-E 3.
           </p>
         </div>
       </section>
@@ -66,7 +66,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
         <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e]">
           <div className="flex flex-col gap-2 px-4 py-3.5">
             <label htmlFor="admin-model-select" className="text-sm font-medium text-zinc-100">
-              Active Gemini Model
+              Active OpenAI Model
             </label>
             <select
               id="admin-model-select"

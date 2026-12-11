@@ -26,24 +26,24 @@ export interface MediaAttachment {
 }
 
 export interface MediaOptions {
-  imageModel: 'gemini-3.1-flash-lite-image' | 'gemini-nano-banana-3';
-  aspectRatio: '1:1' | '16:9' | '9:16' | '4:3' | '3:4';
+  imageModel: 'dall-e-3' | 'dall-e-2';
+  aspectRatio: '1:1' | '16:9' | '9:16';
   imageSize: '1K' | '2K' | '4K';
   videoDuration: '5s' | '10s' | '15s';
   videoResolution: '720p' | '1080p';
-  audioModel: 'lyria-3-clip-preview' | 'lyria-3-pro-preview';
+  audioModel: 'tts-1' | 'tts-1-hd';
   referenceImageData?: string;
   referenceImageMimeType?: string;
   referenceImageName?: string;
 }
 
 export const DEFAULT_MEDIA_OPTIONS: MediaOptions = {
-  imageModel: 'gemini-3.1-flash-lite-image',
+  imageModel: 'dall-e-3',
   aspectRatio: '1:1',
   imageSize: '1K',
   videoDuration: '10s',
   videoResolution: '720p',
-  audioModel: 'lyria-3-clip-preview',
+  audioModel: 'tts-1',
 };
 
 export interface WorkspaceConfig {
@@ -57,7 +57,7 @@ export interface WorkspaceConfig {
   outputFormat: OutputFormatOption;
   customFormatTemplate: string;
   activePersonaId: string;
-  customApiKey: string;
+  openAiApiKey: string;
 }
 
 export interface Persona {
@@ -121,7 +121,7 @@ export const COMMENT_LENGTH_OPTIONS: { id: CommentLength; label: string; hint: s
 ];
 
 export const DEFAULT_WORKSPACE_CONFIG: WorkspaceConfig = {
-  model: 'gemini-4-hydrogen',
+  model: 'gpt-4o-mini',
   thinkingLevel: 'LOW',
   streaming: true,
   markdownEnabled: true,
@@ -131,12 +131,12 @@ export const DEFAULT_WORKSPACE_CONFIG: WorkspaceConfig = {
   outputFormat: 'prose',
   customFormatTemplate: '',
   activePersonaId: '',
-  customApiKey: '',
+  openAiApiKey: '',
 };
 
 export const MODEL_OPTIONS = [
-  { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen' },
-  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite' },
-  { id: 'gemini-4-neon', label: 'Gemini 4 Neon' },
-  { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon' },
+  { id: 'gpt-4o-mini', label: 'GPT-4o Mini (Best Free / Fast Compatible Agent)' },
+  { id: 'gpt-4o', label: 'GPT-4o' },
+  { id: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' },
+  { id: 'o3-mini', label: 'OpenAI o3-mini' },
 ] as const;

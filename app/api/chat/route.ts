@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import OpenAI from 'openai';
 import { NextRequest, NextResponse } from 'next/server';
 
 interface IncomingMessage {
@@ -13,55 +13,21 @@ interface ChatRequestBody {
   systemInstruction?: string;
   outputFormat?: 'prose' | 'bullets' | 'json' | 'custom';
   streaming?: boolean;
+  openAiApiKey?: string;
   customApiKey?: string;
 }
 
-function getAiClient(apiKey: string) {
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-}
-
-function resolveThinkingLevel(
-  model: string,
-  level?: 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH'
-): ThinkingLevel | undefined {
-  if (!level) return undefined;
-  const isGemini4 = model.startsWith('gemini-4');
-  if (isGemini4 && level === 'MINIMAL') {
-    return ThinkingLevel.LOW;
-  }
-  switch (level) {
-    case 'MINIMAL':
-      return ThinkingLevel.MINIMAL;
-    case 'LOW':
-      return ThinkingLevel.LOW;
-    case 'MEDIUM':
-      return ThinkingLevel.MEDIUM;
-    case 'HIGH':
-      return ThinkingLevel.HIGH;
-    default:
-      return undefined;
-  }
-}
-
-function formatGeminiError(error: unknown): { message: string; status: number } {
-  const raw = error instanceof Error ? error.message : 'Gemini request failed.';
-  if (raw.includes('API_KEY_INVALID') || raw.includes('PERMISSION_DENIED')) {
+function formatOpenAIError(error: unknown): { message: string; status: number } {
+  const raw = error instanceof Error ? error.message : 'OpenAI request failed.';
+  if (raw.includes('401') || raw.includes('Incorrect API key')) {
     return {
-      message: 'Invalid or unauthorized Gemini API key. Check your key in Admin Settings.',
+      message: 'Invalid or unauthorized OpenAI API key. Check your key in Admin Settings.',
       status: 403,
     };
   }
-  if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
+  if (raw.includes('429') || raw.includes('Rate limit')) {
     return {
-      message:
-        'Gemini API quota reached or paid key required for this model. Check your key in Admin Settings.',
+      message: 'OpenAI rate limit or quota exceeded. Check your OpenAI account credits in Admin Settings.',
       status: 429,
     };
   }
@@ -71,19 +37,23 @@ function formatGeminiError(error: unknown): { message: string; status: number } 
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as ChatRequestBody;
-    const apiKey = (body.customApiKey && body.customApiKey.trim()) || process.env.GEMINI_API_KEY;
+    const apiKey =
+      (body.openAiApiKey && body.openAiApiKey.trim()) ||
+      (body.customApiKey && body.customApiKey.trim()) ||
+      process.env.OPENAI_API_KEY ||
+      process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return NextResponse.json(
         {
           error:
-            'GEMINI_API_KEY is not configured. Enter your API key in Admin Settings (or configure GEMINI_API_KEY).',
+            'OPENAI_API_KEY is not configured. Enter your OpenAI API key in Admin Settings (or configure OPENAI_API_KEY).',
         },
         { status: 500 }
       );
     }
 
-    const ai = getAiClient(apiKey);
+    const openai = new OpenAI({ apiKey });
 
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (messages.length === 0) {
@@ -93,47 +63,43 @@ export async function POST(req: NextRequest) {
     const model =
       typeof body.model === 'string' && body.model.trim().length > 0
         ? body.model.trim().slice(0, 64)
-        : 'gemini-4-hydrogen';
+        : 'gpt-4o-mini';
 
-    const contents = messages.map((m) => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: String(m.content || '').slice(0, 32000) }],
-    }));
-
-    const thinkingLevel = resolveThinkingLevel(model, body.thinkingLevel);
-    const config: {
-      systemInstruction?: string;
-      responseMimeType?: string;
-      thinkingConfig?: { thinkingLevel: ThinkingLevel };
-    } = {};
+    const openaiMessages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
 
     if (typeof body.systemInstruction === 'string' && body.systemInstruction.trim().length > 0) {
-      config.systemInstruction = body.systemInstruction.trim().slice(0, 14000);
+      openaiMessages.push({
+        role: 'system',
+        content: body.systemInstruction.trim().slice(0, 14000),
+      });
     }
 
-    if (body.outputFormat === 'json') {
-      config.responseMimeType = 'application/json';
+    for (const m of messages) {
+      openaiMessages.push({
+        role: m.role === 'assistant' ? 'assistant' : 'user',
+        content: String(m.content || '').slice(0, 32000),
+      });
     }
 
-    if (thinkingLevel) {
-      config.thinkingConfig = { thinkingLevel };
-    }
+    const responseFormat =
+      body.outputFormat === 'json' ? { type: 'json_object' as const } : undefined;
 
     const useStreaming = body.streaming !== false;
 
     if (!useStreaming) {
-      const response = await ai.models.generateContent({
+      const completion = await openai.chat.completions.create({
         model,
-        contents,
-        config,
+        messages: openaiMessages,
+        response_format: responseFormat,
       });
-      return NextResponse.json({ text: response.text ?? '' });
+      return NextResponse.json({ text: completion.choices[0]?.message?.content ?? '' });
     }
 
-    const stream = await ai.models.generateContentStream({
+    const stream = await openai.chat.completions.create({
       model,
-      contents,
-      config,
+      messages: openaiMessages,
+      response_format: responseFormat,
+      stream: true,
     });
 
     const encoder = new TextEncoder();
@@ -141,7 +107,7 @@ export async function POST(req: NextRequest) {
       async start(controller) {
         try {
           for await (const chunk of stream) {
-            const text = chunk.text;
+            const text = chunk.choices[0]?.delta?.content;
             if (text) {
               controller.enqueue(
                 encoder.encode(`data: ${JSON.stringify({ text })}\n\n`)
@@ -151,7 +117,7 @@ export async function POST(req: NextRequest) {
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));
           controller.close();
         } catch (streamError) {
-          const { message } = formatGeminiError(streamError);
+          const { message } = formatOpenAIError(streamError);
           controller.enqueue(
             encoder.encode(`data: ${JSON.stringify({ error: message })}\n\n`)
           );
@@ -168,7 +134,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error) {
-    const { message, status } = formatGeminiError(error);
+    const { message, status } = formatOpenAIError(error);
     return NextResponse.json({ error: message }, { status });
   }
 }

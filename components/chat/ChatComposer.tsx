@@ -120,12 +120,12 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   const activeMediaBadge =
     generationKind === 'image'
-      ? mediaOptions.imageModel === 'gemini-nano-banana-3'
-        ? 'Nano Banana 3'
-        : 'Flash Image'
+      ? mediaOptions.imageModel === 'dall-e-3'
+        ? 'DALL-E 3'
+        : 'DALL-E 2'
       : generationKind === 'video'
-        ? 'Flow Video'
-        : 'Flow Music';
+        ? 'OpenAI Video'
+        : 'OpenAI TTS';
 
   const applyFormat = (kind: FormatKind) => {
     const el = textareaRef.current;

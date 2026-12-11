@@ -243,7 +243,7 @@ export const ChatbotApp: React.FC = () => {
           systemInstruction,
           outputFormat: config.outputFormat,
           streaming: config.streaming,
-          customApiKey: config.customApiKey,
+          openAiApiKey: config.openAiApiKey,
         }),
       });
 
@@ -346,7 +346,7 @@ export const ChatbotApp: React.FC = () => {
           audioModel: mediaOptions.audioModel,
           referenceImageData: mediaOptions.referenceImageData,
           referenceImageMimeType: mediaOptions.referenceImageMimeType,
-          customApiKey: config.customApiKey,
+          openAiApiKey: config.openAiApiKey,
         }),
       });
 
