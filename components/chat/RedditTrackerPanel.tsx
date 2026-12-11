@@ -25,7 +25,6 @@ interface RedditTrackerPanelProps {
   onUpdateStatus: (entryId: string, status: RedditStatus) => Promise<void>;
   onDeleteEntry: (entryId: string) => Promise<void>;
   onOpenChat: (chatId: string) => void;
-  isSignedIn: boolean;
 }
 
 const STATUS_OPTIONS: { id: RedditStatus; label: string }[] = [
@@ -44,7 +43,6 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
   onUpdateStatus,
   onDeleteEntry,
   onOpenChat,
-  isSignedIn,
 }) => {
   const [subreddit, setSubreddit] = useState('');
   const [commentUrl, setCommentUrl] = useState('');
@@ -162,7 +160,7 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
           {savedNotice ? (
             <>
               <Check className="h-3.5 w-3.5" />
-              <span>{isSignedIn ? 'Saved to Firebase' : 'Saved Locally'}</span>
+              <span>Saved</span>
             </>
           ) : (
             <>

@@ -1,12 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { User } from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Braces,
-  LogIn,
-  LogOut,
   MessageSquare,
   Plus,
   SlidersHorizontal,
@@ -40,9 +37,6 @@ interface HistoryDrawerProps {
   }) => Promise<void>;
   onUpdateRedditStatus: (entryId: string, status: RedditStatus) => Promise<void>;
   onDeleteRedditEntry: (entryId: string) => Promise<void>;
-  user: User | null;
-  onSignIn: () => void;
-  onSignOut: () => void;
 }
 
 export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
@@ -60,9 +54,6 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
   onSaveRedditEntry,
   onUpdateRedditStatus,
   onDeleteRedditEntry,
-  user,
-  onSignIn,
-  onSignOut,
 }) => {
   const [section, setSection] = useState<'chats' | 'tracker'>('chats');
 
@@ -175,11 +166,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
 
             <div className="mt-3 flex-1 overflow-y-auto px-3 pb-3">
               {section === 'chats' ? (
-                !user ? (
-                  <p className="px-2 py-2 text-xs leading-relaxed text-zinc-500">
-                    Sign in with Google to save and browse conversation history.
-                  </p>
-                ) : chats.length === 0 ? (
+                chats.length === 0 ? (
                   <p className="px-2 py-2 text-xs text-zinc-500">No saved conversations yet.</p>
                 ) : (
                   <div className="space-y-1">
@@ -230,40 +217,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                     onSelectChat(chatId);
                     onClose();
                   }}
-                  isSignedIn={Boolean(user)}
                 />
-              )}
-            </div>
-
-            <div className="border-t border-white/[0.06] px-3 pt-3">
-              {user ? (
-                <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#1c1c1e] px-3.5 py-2.5">
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-zinc-100">
-                      {user.displayName || user.email}
-                    </p>
-                    <p className="truncate text-[11px] text-zinc-500">{user.email}</p>
-                  </div>
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.92 }}
-                    onClick={onSignOut}
-                    aria-label="Sign out"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/[0.06] hover:text-white"
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </motion.button>
-                </div>
-              ) : (
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.98 }}
-                  onClick={onSignIn}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold text-black transition-colors hover:bg-zinc-200"
-                >
-                  <LogIn className="h-4 w-4" />
-                  <span>Sign in with Google</span>
-                </motion.button>
               )}
             </div>
           </motion.aside>

@@ -13,7 +13,6 @@ interface PersonaTabProps {
     draft: Omit<Persona, 'ownerId' | 'createdAt' | 'updatedAt'>
   ) => Promise<Persona>;
   onDeletePersona: (id: string) => Promise<void>;
-  isSignedIn: boolean;
 }
 
 export const PersonaTab: React.FC<PersonaTabProps> = ({
@@ -22,7 +21,6 @@ export const PersonaTab: React.FC<PersonaTabProps> = ({
   onSelectPersona,
   onSavePersona,
   onDeletePersona,
-  isSignedIn,
 }) => {
   const allPersonas = [...personas, ...PRESET_PERSONAS];
   const initialActive = allPersonas.find((p) => p.id === activePersonaId) || null;
@@ -254,19 +252,11 @@ export const PersonaTab: React.FC<PersonaTabProps> = ({
         {savedFlag ? (
           <>
             <Check className="h-4 w-4" />
-            <span>{isSignedIn ? 'Persona Saved to Firebase' : 'Persona Applied'}</span>
+            <span>Persona Saved</span>
           </>
         ) : (
           <span>
-            {saving
-              ? 'Saving...'
-              : editingId
-              ? isSignedIn
-                ? 'Update Persona'
-                : 'Apply Persona Locally'
-              : isSignedIn
-              ? 'Save Custom Copy'
-              : 'Apply Custom Persona'}
+            {saving ? 'Saving...' : editingId ? 'Update Persona' : 'Save Custom Persona'}
           </span>
         )}
       </button>

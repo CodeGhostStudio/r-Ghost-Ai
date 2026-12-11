@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { User } from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { Persona, WorkspaceConfig } from '@/types/studio';
@@ -25,12 +24,7 @@ interface StudioSheetProps {
     draft: Omit<Persona, 'ownerId' | 'createdAt' | 'updatedAt'>
   ) => Promise<Persona>;
   onDeletePersona: (id: string) => Promise<void>;
-  user: User | null;
-  isAdmin: boolean;
-  onSignIn: () => void;
-  onSignOut: () => void;
-  onSaveUserConfig: () => Promise<void>;
-  onSaveGlobalConfig: () => Promise<void>;
+  onSaveConfig: () => Promise<void>;
   onResetBlank: () => void;
   isSaving: boolean;
   saveStatus: string | null;
@@ -47,12 +41,7 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
   onSelectPersona,
   onSavePersona,
   onDeletePersona,
-  user,
-  isAdmin,
-  onSignIn,
-  onSignOut,
-  onSaveUserConfig,
-  onSaveGlobalConfig,
+  onSaveConfig,
   onResetBlank,
   isSaving,
   saveStatus,
@@ -133,12 +122,7 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
                 <AdminSettingsTab
                   config={config}
                   onChange={onConfigChange}
-                  user={user}
-                  isAdmin={isAdmin}
-                  onSignIn={onSignIn}
-                  onSignOut={onSignOut}
-                  onSaveUserConfig={onSaveUserConfig}
-                  onSaveGlobalConfig={onSaveGlobalConfig}
+                  onSaveConfig={onSaveConfig}
                   onResetBlank={onResetBlank}
                   isSaving={isSaving}
                   saveStatus={saveStatus}
@@ -149,8 +133,8 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
                   config={config}
                   activePersona={activePersona}
                   onChange={onConfigChange}
-                  onSave={onSaveUserConfig}
-                  canSave={Boolean(user)}
+                  onSave={onSaveConfig}
+                  canSave={true}
                   isSaving={isSaving}
                 />
               )}
@@ -161,7 +145,6 @@ export const StudioSheet: React.FC<StudioSheetProps> = ({
                   onSelectPersona={onSelectPersona}
                   onSavePersona={onSavePersona}
                   onDeletePersona={onDeletePersona}
-                  isSignedIn={Boolean(user)}
                 />
               )}
             </div>

@@ -2,7 +2,18 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUp, ChevronDown, Mic, MicOff, Plus, Square } from 'lucide-react';
+import {
+  ArrowUp,
+  ChevronDown,
+  Film,
+  Image as ImageIcon,
+  MessageSquare,
+  Mic,
+  MicOff,
+  Music,
+  Plus,
+  Square,
+} from 'lucide-react';
 import {
   ChatStyleOptions,
   COMMENT_LENGTH_OPTIONS,
@@ -52,6 +63,17 @@ const PLACEHOLDERS: Record<MediaGenerationKind, string> = {
   audio: 'Describe the track, mood, or lyrics for Flow Music...',
 };
 
+const MODE_MENU_ITEMS: {
+  id: MediaGenerationKind;
+  label: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+}[] = [
+  { id: 'chat', label: 'Chat Mode', icon: MessageSquare },
+  { id: 'image', label: 'Generate Image', icon: ImageIcon },
+  { id: 'video', label: 'Generate Video (Flow)', icon: Film },
+  { id: 'audio', label: 'Generate Audio (Flow Music)', icon: Music },
+];
+
 export const ChatComposer: React.FC<ChatComposerProps> = ({
   value,
   onChange,
@@ -74,6 +96,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const [showModels, setShowModels] = useState(false);
   const [showStylePopover, setShowStylePopover] = useState(false);
+  const [showPlusMenu, setShowPlusMenu] = useState(false);
   const [isListening, setIsListening] = useState(false);
 
   useEffect(() => {
@@ -219,6 +242,42 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       </AnimatePresence>
 
       <AnimatePresence>
+        {showPlusMenu && (
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            className="absolute left-3 bottom-28 z-35 w-64 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#1c1c1e]/95 p-1.5 shadow-2xl backdrop-blur-xl sm:left-6"
+            role="menu"
+          >
+            {MODE_MENU_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = generationKind === item.id;
+              return (
+                <motion.button
+                  key={item.id}
+                  type="button"
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => {
+                    onSelectKind(item.id);
+                    setShowPlusMenu(false);
+                    setShowStylePopover(false);
+                  }}
+                  className={`flex min-h-[42px] w-full items-center gap-2.5 rounded-xl px-3 text-xs font-medium transition-colors ${
+                    active ? 'bg-white/[0.12] text-white' : 'text-zinc-300 hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.85} />
+                  <span className="truncate">{item.label}</span>
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {showModels && generationKind === 'chat' && (
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.96 }}
@@ -255,11 +314,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
       <MediaToolbar
         generationKind={generationKind}
-        onSelectKind={(nextKind) => {
-          onSelectKind(nextKind);
-          setShowStylePopover(false);
-          setShowModels(false);
-        }}
+        onSelectKind={onSelectKind}
         mediaOptions={mediaOptions}
         onChangeMediaOptions={onChangeMediaOptions}
         onApplyFormat={applyFormat}
@@ -282,8 +337,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             <motion.button
               type="button"
               whileTap={{ scale: 0.92 }}
-              onClick={onNewChat}
-              aria-label="New conversation"
+              onClick={() => {
+                setShowPlusMenu((prev) => !prev);
+                setShowStylePopover(false);
+                setShowModels(false);
+              }}
+              aria-haspopup="menu"
+              aria-expanded={showPlusMenu}
+              aria-label="Creation mode menu"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-zinc-300 transition-colors hover:bg-white/[0.12] hover:text-white"
             >
               <Plus className="h-4 w-4" strokeWidth={2} />
@@ -295,6 +356,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 whileTap={{ scale: 0.96 }}
                 onClick={() => {
                   setShowStylePopover((prev) => !prev);
+                  setShowPlusMenu(false);
                   setShowModels(false);
                 }}
                 aria-haspopup="dialog"
@@ -322,6 +384,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 whileTap={{ scale: 0.96 }}
                 onClick={() => {
                   setShowModels((prev) => !prev);
+                  setShowPlusMenu(false);
                   setShowStylePopover(false);
                 }}
                 className="flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white"
