@@ -72,7 +72,10 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { error: 'GEMINI_API_KEY is not configured. Add your Gemini API key in Settings > Secrets.' },
+        {
+          error:
+            'GEMINI_API_KEY is not configured. Select a Gemini key in Settings > Secrets (or set GEMINI_API_KEY in Vercel Environment Variables).',
+        },
         { status: 500 }
       );
     }

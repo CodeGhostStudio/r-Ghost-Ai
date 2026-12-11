@@ -2,18 +2,18 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUp, ChevronDown, Mic, MicOff, Plus, Square } from 'lucide-react';
 import {
-  ArrowUp,
-  Bold,
-  ChevronDown,
-  Code2,
-  List,
-  Mic,
-  MicOff,
-  Plus,
-  Square,
-} from 'lucide-react';
-import { MODEL_OPTIONS, REPLY_MODE_OPTIONS, ReplyMode } from '@/types/studio';
+  ChatStyleOptions,
+  COMMENT_LENGTH_OPTIONS,
+  MediaGenerationKind,
+  MediaOptions,
+  MODEL_OPTIONS,
+  REPLY_MODE_OPTIONS,
+  ReplyMode,
+} from '@/types/studio';
+import { FormatKind, MediaToolbar } from './MediaToolbar';
+import { ReplyStylePopover } from './ReplyStylePopover';
 
 interface SpeechRecognitionInstance {
   continuous: boolean;
@@ -36,10 +36,21 @@ interface ChatComposerProps {
   onSelectModel: (model: string) => void;
   replyMode: ReplyMode;
   onSelectReplyMode: (mode: ReplyMode) => void;
+  styleOptions: ChatStyleOptions;
+  onChangeStyleOptions: (next: ChatStyleOptions) => void;
+  generationKind: MediaGenerationKind;
+  onSelectKind: (kind: MediaGenerationKind) => void;
+  mediaOptions: MediaOptions;
+  onChangeMediaOptions: (next: MediaOptions) => void;
   isGenerating: boolean;
 }
 
-type FormatKind = 'code' | 'bold' | 'list';
+const PLACEHOLDERS: Record<MediaGenerationKind, string> = {
+  chat: 'How can I help you today?',
+  image: 'Describe the image you want to generate...',
+  video: 'Describe the video scene for Flow...',
+  audio: 'Describe the track, mood, or lyrics for Flow Music...',
+};
 
 export const ChatComposer: React.FC<ChatComposerProps> = ({
   value,
@@ -51,12 +62,18 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   onSelectModel,
   replyMode,
   onSelectReplyMode,
+  styleOptions,
+  onChangeStyleOptions,
+  generationKind,
+  onSelectKind,
+  mediaOptions,
+  onChangeMediaOptions,
   isGenerating,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const [showModels, setShowModels] = useState(false);
-  const [showReplyModes, setShowReplyModes] = useState(false);
+  const [showStylePopover, setShowStylePopover] = useState(false);
   const [isListening, setIsListening] = useState(false);
 
   useEffect(() => {
@@ -70,6 +87,22 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     MODEL_OPTIONS.find((m) => m.id === model)?.label || model || 'Gemini 4 Hydrogen';
   const activeReplyLabel =
     REPLY_MODE_OPTIONS.find((r) => r.id === replyMode)?.label || 'New Post';
+  const activeLengthLabel =
+    COMMENT_LENGTH_OPTIONS.find((c) => c.id === styleOptions.commentLength)?.label || 'Standard';
+
+  const styleSummaryParts = [activeReplyLabel];
+  if (styleOptions.commentLength !== 'balanced') styleSummaryParts.push(activeLengthLabel);
+  if (styleOptions.variationCount > 1) styleSummaryParts.push(`${styleOptions.variationCount}x`);
+  if (styleOptions.useEmojis) styleSummaryParts.push('Emoji');
+
+  const activeMediaBadge =
+    generationKind === 'image'
+      ? mediaOptions.imageModel === 'gemini-nano-banana-3'
+        ? 'Nano Banana 3'
+        : 'Flash Image'
+      : generationKind === 'video'
+        ? 'Flow Video'
+        : 'Flow Music';
 
   const applyFormat = (kind: FormatKind) => {
     const el = textareaRef.current;
@@ -93,7 +126,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       }
     } else if (kind === 'code') {
       if (selected) {
-        insert = selected.includes('\n') ? `\`\`\`\n${selected}\n\`\`\`` : `\`\`\`\n${selected}\n\`\`\``;
+        insert = `\`\`\`\n${selected}\n\`\`\``;
         nextCursorStart = start + 4;
         nextCursorEnd = start + 4 + selected.length;
       } else {
@@ -174,53 +207,19 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   return (
     <div className="relative mx-auto w-full max-w-3xl px-3 pb-safe pt-2 sm:px-6">
       <AnimatePresence>
-        {showReplyModes && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="absolute left-3 bottom-28 z-30 w-72 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#1c1c1e]/95 p-1.5 shadow-2xl backdrop-blur-xl sm:left-6"
-            role="radiogroup"
-            aria-label="Reply mode"
-          >
-            {REPLY_MODE_OPTIONS.map((opt) => {
-              const selected = replyMode === opt.id;
-              return (
-                <motion.button
-                  key={opt.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    onSelectReplyMode(opt.id);
-                    setShowReplyModes(false);
-                  }}
-                  className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors ${
-                    selected ? 'bg-white/[0.1] text-white' : 'text-zinc-300 hover:bg-white/[0.05]'
-                  }`}
-                >
-                  <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                      selected ? 'border-white' : 'border-zinc-500'
-                    }`}
-                  >
-                    {selected && <span className="h-2 w-2 rounded-full bg-white" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-medium">{opt.label}</span>
-                    <span className="block truncate text-[11px] text-zinc-500">{opt.hint}</span>
-                  </span>
-                </motion.button>
-              );
-            })}
-          </motion.div>
+        {showStylePopover && generationKind === 'chat' && (
+          <ReplyStylePopover
+            replyMode={replyMode}
+            onSelectReplyMode={onSelectReplyMode}
+            styleOptions={styleOptions}
+            onChangeStyleOptions={onChangeStyleOptions}
+            onClose={() => setShowStylePopover(false)}
+          />
         )}
       </AnimatePresence>
 
       <AnimatePresence>
-        {showModels && (
+        {showModels && generationKind === 'chat' && (
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -254,29 +253,17 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         )}
       </AnimatePresence>
 
-      <div className="mb-1.5 flex items-center gap-1 px-1" role="toolbar" aria-label="Prompt formatting">
-        {[
-          { id: 'code' as const, label: 'Code Block', icon: Code2 },
-          { id: 'bold' as const, label: 'Bold', icon: Bold },
-          { id: 'list' as const, label: 'List', icon: List },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <motion.button
-              key={item.id}
-              type="button"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.94 }}
-              onClick={() => applyFormat(item.id)}
-              aria-label={item.label}
-              className="flex min-h-[34px] items-center gap-1.5 rounded-xl border border-white/[0.06] bg-[#161619] px-2.5 text-[11px] font-medium text-zinc-400 transition-colors hover:border-white/[0.12] hover:bg-[#1e1e23] hover:text-zinc-100"
-            >
-              <Icon className="h-3.5 w-3.5" strokeWidth={1.85} />
-              <span className="whitespace-nowrap">{item.label}</span>
-            </motion.button>
-          );
-        })}
-      </div>
+      <MediaToolbar
+        generationKind={generationKind}
+        onSelectKind={(nextKind) => {
+          onSelectKind(nextKind);
+          setShowStylePopover(false);
+          setShowModels(false);
+        }}
+        mediaOptions={mediaOptions}
+        onChangeMediaOptions={onChangeMediaOptions}
+        onApplyFormat={applyFormat}
+      />
 
       <div className="rounded-[26px] border border-white/[0.08] bg-[#18181b]/95 px-4 pt-3.5 pb-2.5 backdrop-blur-xl apple-bevel">
         <textarea
@@ -285,13 +272,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="How can I help you today?"
+          placeholder={PLACEHOLDERS[generationKind]}
           aria-label="Message input"
           className="max-h-[148px] w-full resize-none bg-transparent text-[15px] leading-relaxed text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
         />
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             <motion.button
               type="button"
               whileTap={{ scale: 0.92 }}
@@ -302,36 +289,47 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               <Plus className="h-4 w-4" strokeWidth={2} />
             </motion.button>
 
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.96 }}
-              onClick={() => {
-                setShowReplyModes((prev) => !prev);
-                setShowModels(false);
-              }}
-              aria-haspopup="listbox"
-              aria-expanded={showReplyModes}
-              className="flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/[0.05] px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.1] hover:text-white"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-zinc-300" />
-              <span className="whitespace-nowrap">{activeReplyLabel}</span>
-              <ChevronDown className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-            </motion.button>
+            {generationKind === 'chat' ? (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  setShowStylePopover((prev) => !prev);
+                  setShowModels(false);
+                }}
+                aria-haspopup="dialog"
+                aria-expanded={showStylePopover}
+                className="flex min-h-[40px] max-w-[210px] items-center gap-1.5 rounded-xl bg-white/[0.05] px-2.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.1] hover:text-white"
+              >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-300" />
+                <span className="truncate whitespace-nowrap">
+                  {styleSummaryParts.join(' · ')}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.75} />
+              </motion.button>
+            ) : (
+              <span className="flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/[0.05] px-2.5 text-xs font-medium text-zinc-300">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
+                <span className="whitespace-nowrap">{activeMediaBadge}</span>
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.96 }}
-              onClick={() => {
-                setShowModels((prev) => !prev);
-                setShowReplyModes(false);
-              }}
-              className="flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white"
-            >
-              <span className="max-w-[115px] truncate whitespace-nowrap">{activeModelLabel}</span>
-              <ChevronDown className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-            </motion.button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {generationKind === 'chat' && (
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  setShowModels((prev) => !prev);
+                  setShowStylePopover(false);
+                }}
+                className="flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                <span className="max-w-[115px] truncate whitespace-nowrap">{activeModelLabel}</span>
+                <ChevronDown className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+              </motion.button>
+            )}
 
             <motion.button
               type="button"
@@ -371,7 +369,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                   canSend
                     ? 'bg-white text-black hover:bg-zinc-200'
-                    : 'bg-white/20 text-zinc-900/50 cursor-not-allowed'
+                    : 'cursor-not-allowed bg-white/20 text-zinc-900/50'
                 }`}
               >
                 <ArrowUp className="h-4 w-4" strokeWidth={2.25} />

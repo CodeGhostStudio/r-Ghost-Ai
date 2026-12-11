@@ -30,7 +30,12 @@ import {
 import {
   ChatMessage,
   ChatSession,
+  ChatStyleOptions,
+  DEFAULT_CHAT_STYLE_OPTIONS,
+  DEFAULT_MEDIA_OPTIONS,
   DEFAULT_WORKSPACE_CONFIG,
+  MediaGenerationKind,
+  MediaOptions,
   Persona,
   RedditEntry,
   RedditStatus,
@@ -59,6 +64,9 @@ export const ChatbotApp: React.FC = () => {
 
   const [input, setInput] = useState('');
   const [replyMode, setReplyMode] = useState<ReplyMode>('new_post');
+  const [styleOptions, setStyleOptions] = useState<ChatStyleOptions>(DEFAULT_CHAT_STYLE_OPTIONS);
+  const [generationKind, setGenerationKind] = useState<MediaGenerationKind>('chat');
+  const [mediaOptions, setMediaOptions] = useState<MediaOptions>(DEFAULT_MEDIA_OPTIONS);
   const [isEphemeral, setIsEphemeral] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -280,7 +288,7 @@ export const ChatbotApp: React.FC = () => {
   const runCompletion = async (historyForApi: ChatMessage[], existingChatId: string | null) => {
     const activePersona =
       [...personas, ...PRESET_PERSONAS].find((p) => p.id === config.activePersonaId) || null;
-    const systemInstruction = compileSystemPrompt(config, activePersona, replyMode);
+    const systemInstruction = compileSystemPrompt(config, activePersona, replyMode, styleOptions);
     const assistantMsgId = generateFirestoreId('msg');
 
     setMessages([
@@ -376,6 +384,114 @@ export const ChatbotApp: React.FC = () => {
     }
   };
 
+  const runMediaGeneration = async (
+    promptText: string,
+    historyForApi: ChatMessage[],
+    existingChatId: string | null,
+    kind: 'image' | 'video' | 'audio'
+  ) => {
+    const assistantMsgId = generateFirestoreId('msg');
+    const selectedMediaModel =
+      kind === 'image'
+        ? mediaOptions.imageModel
+        : kind === 'video'
+          ? 'gemini-omni-1.2-flash'
+          : mediaOptions.audioModel;
+
+    setMessages([
+      ...historyForApi,
+      { id: assistantMsgId, role: 'assistant', content: '', model: selectedMediaModel },
+    ]);
+    setIsGenerating(true);
+    setErrorMsg(null);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const res = await fetch('/api/media', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          kind,
+          prompt: promptText,
+          imageModel: mediaOptions.imageModel,
+          aspectRatio: mediaOptions.aspectRatio,
+          imageSize: mediaOptions.imageSize,
+          videoDuration: mediaOptions.videoDuration,
+          videoResolution: mediaOptions.videoResolution,
+          audioModel: mediaOptions.audioModel,
+          referenceImageData: mediaOptions.referenceImageData,
+          referenceImageMimeType: mediaOptions.referenceImageMimeType,
+        }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        kind?: 'image' | 'video' | 'audio';
+        model?: string;
+        mediaUrl?: string;
+        mimeType?: string;
+        caption?: string;
+        meta?: string;
+      };
+
+      if (!res.ok || !data.mediaUrl || !data.kind) {
+        throw new Error(data.error || `Media generation failed (${res.status})`);
+      }
+
+      const captionText = data.caption || '';
+      const resolvedModel = data.model || selectedMediaModel;
+
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantMsgId
+            ? {
+                ...m,
+                content: captionText,
+                model: resolvedModel,
+                media: {
+                  kind: data.kind!,
+                  url: data.mediaUrl!,
+                  mimeType: data.mimeType || 'application/octet-stream',
+                  meta: data.meta,
+                },
+              }
+            : m
+        )
+      );
+
+      if (user && config.saveHistory && !isEphemeral && existingChatId) {
+        const firestoreSummary = `[${data.kind.toUpperCase()}${data.meta ? ` · ${data.meta}` : ''}]${
+          captionText ? `\n${captionText.slice(0, 800)}` : ''
+        }`;
+        await addChatMessage(user.uid, existingChatId, {
+          id: assistantMsgId,
+          role: 'assistant',
+          content: firestoreSummary,
+          model: resolvedModel,
+        });
+        await updateChatMetadata(
+          user.uid,
+          existingChatId,
+          historyForApi.length + 1,
+          resolvedModel,
+          config.activePersonaId
+        );
+      }
+    } catch (err) {
+      if ((err as Error).name !== 'AbortError') {
+        const msg = err instanceof Error ? err.message : 'Unable to generate media.';
+        setErrorMsg(msg);
+        setMessages((prev) => prev.filter((m) => !(m.id === assistantMsgId && !m.content && !m.media)));
+      }
+    } finally {
+      setIsGenerating(false);
+      abortRef.current = null;
+    }
+  };
+
   const handleSend = async () => {
     const trimmed = input.trim();
     if (!trimmed || isGenerating) return;
@@ -414,6 +530,11 @@ export const ChatbotApp: React.FC = () => {
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : 'Failed to save message to Firebase.');
       }
+    }
+
+    if (generationKind !== 'chat') {
+      await runMediaGeneration(trimmed, nextHistory, targetChatId, generationKind);
+      return;
     }
 
     await runCompletion(nextHistory, targetChatId);
@@ -534,6 +655,12 @@ export const ChatbotApp: React.FC = () => {
         onSelectModel={(model) => setConfig((prev) => ({ ...prev, model }))}
         replyMode={replyMode}
         onSelectReplyMode={setReplyMode}
+        styleOptions={styleOptions}
+        onChangeStyleOptions={setStyleOptions}
+        generationKind={generationKind}
+        onSelectKind={setGenerationKind}
+        mediaOptions={mediaOptions}
+        onChangeMediaOptions={setMediaOptions}
         isGenerating={isGenerating}
       />
 
