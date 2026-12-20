@@ -8,6 +8,7 @@ import {
   REPLY_MODE_OPTIONS,
   ReplyMode,
 } from '@/types/studio';
+import { triggerHaptic } from '@/lib/haptics';
 
 interface RedditTrackerPanelProps {
   entries: RedditEntry[];
@@ -77,19 +78,19 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
 
   return (
     <div className="space-y-4">
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-2.5 rounded-2xl border border-white/[0.06] bg-[#1c1c1e] p-3"
-      >
+      <form onSubmit={handleSubmit} className="ios-grouped-card space-y-2.5 p-3.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-zinc-300">Save to Reddit Tracker</span>
+          <span className="text-[13px] font-semibold text-white">Save to Reddit Tracker</span>
           {defaultNote && !note && (
             <button
               type="button"
-              onClick={() => setNote(defaultNote)}
-              className="text-[11px] font-medium text-zinc-400 hover:text-white"
+              onClick={() => {
+                triggerHaptic('selection');
+                setNote(defaultNote);
+              }}
+              className="ios-press text-[12px] font-medium text-[#0A84FF]"
             >
-              Use latest reply
+              Use latest
             </button>
           )}
         </div>
@@ -101,7 +102,7 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
           onChange={(e) => setSubreddit(e.target.value)}
           placeholder="Subreddit (e.g. r/nextjs)"
           aria-label="Subreddit"
-          className="min-h-[40px] w-full rounded-xl border border-white/[0.06] bg-[#141417] px-3 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/20 focus:outline-none"
+          className="min-h-[42px] w-full rounded-[12px] bg-[#2C2C2E] px-3 text-[13px] text-white placeholder:text-[rgba(235,235,245,0.3)] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]"
         />
 
         <input
@@ -109,17 +110,20 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
           maxLength={500}
           value={commentUrl}
           onChange={(e) => setCommentUrl(e.target.value)}
-          placeholder="Comment or thread URL (https://reddit.com/...)"
+          placeholder="Thread URL (https://reddit.com/...)"
           aria-label="Reddit URL"
-          className="min-h-[40px] w-full rounded-xl border border-white/[0.06] bg-[#141417] px-3 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/20 focus:outline-none"
+          className="min-h-[42px] w-full rounded-[12px] bg-[#2C2C2E] px-3 text-[13px] text-white placeholder:text-[rgba(235,235,245,0.3)] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]"
         />
 
         <div className="grid grid-cols-2 gap-2">
           <select
             value={replyMode}
-            onChange={(e) => setReplyMode(e.target.value as ReplyMode)}
+            onChange={(e) => {
+              triggerHaptic('selection');
+              setReplyMode(e.target.value as ReplyMode);
+            }}
             aria-label="Reply type"
-            className="min-h-[40px] rounded-xl border border-white/[0.06] bg-[#141417] px-2.5 text-xs text-zinc-200 focus:outline-none"
+            className="min-h-[42px] rounded-[12px] bg-[#2C2C2E] px-2.5 text-[13px] text-white focus:outline-none"
           >
             {REPLY_MODE_OPTIONS.map((m) => (
               <option key={m.id} value={m.id}>
@@ -130,9 +134,12 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
 
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value as RedditStatus)}
+            onChange={(e) => {
+              triggerHaptic('selection');
+              setStatus(e.target.value as RedditStatus);
+            }}
             aria-label="Reply status"
-            className="min-h-[40px] rounded-xl border border-white/[0.06] bg-[#141417] px-2.5 text-xs text-zinc-200 focus:outline-none"
+            className="min-h-[42px] rounded-[12px] bg-[#2C2C2E] px-2.5 text-[13px] text-white focus:outline-none"
           >
             {STATUS_OPTIONS.map((s) => (
               <option key={s.id} value={s.id}>
@@ -149,22 +156,22 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
           onChange={(e) => setNote(e.target.value)}
           placeholder="Notes or reply snippet..."
           aria-label="Notes"
-          className="w-full resize-none rounded-xl border border-white/[0.06] bg-[#141417] px-3 py-2 text-xs leading-relaxed text-zinc-100 placeholder:text-zinc-600 focus:border-white/20 focus:outline-none"
+          className="w-full resize-none rounded-[12px] bg-[#2C2C2E] px-3 py-2.5 text-[13px] leading-relaxed text-white placeholder:text-[rgba(235,235,245,0.3)] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]"
         />
 
         <button
           type="submit"
           disabled={saving || !subreddit.trim()}
-          className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-xs font-semibold text-black transition hover:bg-zinc-200 disabled:opacity-40"
+          className="ios-press flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#0A84FF] px-3 text-[14px] font-semibold text-white transition hover:bg-[#3399FF] disabled:opacity-40"
         >
           {savedNotice ? (
             <>
-              <Check className="h-3.5 w-3.5" />
+              <Check className="h-4 w-4" strokeWidth={2.4} />
               <span>Saved</span>
             </>
           ) : (
             <>
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" strokeWidth={2.4} />
               <span>{saving ? 'Saving...' : 'Save Thread'}</span>
             </>
           )}
@@ -173,37 +180,34 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
 
       <div className="space-y-2">
         {entries.length === 0 ? (
-          <p className="px-2 py-2 text-xs text-zinc-500">
-            No tracked Reddit threads yet. Save a subreddit and URL above.
+          <p className="px-2 py-2 text-[13px] text-[rgba(235,235,245,0.48)]">
+            No tracked Reddit threads yet.
           </p>
         ) : (
           entries.map((entry) => {
             const modeLabel =
               REPLY_MODE_OPTIONS.find((m) => m.id === entry.replyMode)?.label || entry.replyMode;
             return (
-              <div
-                key={entry.id}
-                className="space-y-2 rounded-2xl border border-white/[0.06] bg-[#1c1c1e] p-3"
-              >
+              <div key={entry.id} className="ios-grouped-card space-y-2 p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-zinc-100">
+                    <p className="truncate text-[14px] font-semibold text-white">
                       {entry.subreddit}
                     </p>
-                    <p className="text-[11px] text-zinc-500">{modeLabel}</p>
+                    <p className="text-[12px] text-[rgba(235,235,245,0.5)]">{modeLabel}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onDeleteEntry(entry.id)}
                     aria-label={`Delete ${entry.subreddit}`}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/[0.06] hover:text-red-400"
+                    className="ios-press flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[rgba(235,235,245,0.45)] hover:text-[#FF453A]"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                   </button>
                 </div>
 
                 {entry.note && (
-                  <p className="line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                  <p className="line-clamp-2 text-[13px] leading-relaxed text-[rgba(235,235,245,0.68)]">
                     {entry.note}
                   </p>
                 )}
@@ -215,7 +219,7 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
                       onUpdateStatus(entry.id, e.target.value as RedditStatus)
                     }
                     aria-label="Update status"
-                    className="min-h-[32px] rounded-lg border border-white/[0.08] bg-[#141417] px-2 text-[11px] font-medium text-zinc-200 focus:outline-none"
+                    className="min-h-[34px] rounded-[10px] bg-[#2C2C2E] px-2.5 text-[12px] font-medium text-white focus:outline-none"
                   >
                     {STATUS_OPTIONS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -224,14 +228,14 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
                     ))}
                   </select>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     {entry.chatId && (
                       <button
                         type="button"
                         onClick={() => onOpenChat(entry.chatId)}
-                        className="text-[11px] font-medium text-zinc-300 hover:text-white"
+                        className="ios-press text-[12px] font-medium text-[#0A84FF]"
                       >
-                        Open Chat
+                        Open
                       </button>
                     )}
                     {entry.commentUrl && (
@@ -239,7 +243,7 @@ export const RedditTrackerPanel: React.FC<RedditTrackerPanelProps> = ({
                         href={entry.commentUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-[11px] font-medium text-zinc-200 hover:text-white"
+                        className="ios-press flex items-center gap-1 text-[12px] font-medium text-[#0A84FF]"
                       >
                         <span>Link</span>
                         <ExternalLink className="h-3 w-3" />

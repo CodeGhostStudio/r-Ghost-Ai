@@ -3,6 +3,7 @@
 import React from 'react';
 import { Check, KeyRound, RotateCcw } from 'lucide-react';
 import { MODEL_OPTIONS, ThinkingLevelOption, WorkspaceConfig } from '@/types/studio';
+import { triggerHaptic } from '@/lib/haptics';
 import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 
 interface AdminSettingsTabProps {
@@ -25,27 +26,35 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
   saveStatus,
 }) => {
   const toggleField = (field: 'streaming' | 'markdownEnabled' | 'saveHistory') => {
+    triggerHaptic('light');
     onChange({ ...config, [field]: !config[field] });
   };
+
+  const hasKey = Boolean(config.openAiApiKey && config.openAiApiKey.trim().length > 0);
 
   return (
     <div className="space-y-6 pb-4">
       <section>
-        <div className="flex items-center justify-between px-1 pb-2">
-          <h3 className="text-xs font-medium text-zinc-400">OpenAI API Key (BYOK)</h3>
-          {config.openAiApiKey && config.openAiApiKey.trim().length > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#30d158]/15 px-2 py-0.5 text-[10px] font-semibold text-[#30d158]">
-              <Check className="h-3 w-3" />
-              OpenAI Key Active
-            </span>
-          ) : (
-            <span className="text-[10px] font-medium text-zinc-500">Using Default Key</span>
-          )}
+        <div className="flex items-center justify-between px-3 pb-1.5">
+          <h3 className="text-[12px] font-medium text-[rgba(235,235,245,0.55)]">
+            OpenAI API Key
+          </h3>
+          <span
+            className={`inline-flex items-center gap-1 text-[12px] font-medium ${
+              hasKey ? 'text-[#30D158]' : 'text-[rgba(235,235,245,0.45)]'
+            }`}
+          >
+            {hasKey && <Check className="h-3.5 w-3.5" strokeWidth={2.4} />}
+            <span>{hasKey ? 'Active' : 'Not Set'}</span>
+          </span>
         </div>
-        <div className="rounded-2xl bg-[#1c1c1e] p-4 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-            <KeyRound className={`h-4 w-4 ${config.openAiApiKey?.trim() ? 'text-[#30d158]' : 'text-zinc-400'}`} />
-            <span>Enter Your OpenAI API Key (sk-...)</span>
+        <div className="ios-grouped-card p-4 space-y-3">
+          <div className="flex items-center gap-2.5 text-[14px] font-medium text-white">
+            <KeyRound
+              className={`h-4 w-4 ${hasKey ? 'text-[#30D158]' : 'text-[#0A84FF]'}`}
+              strokeWidth={2}
+            />
+            <span>API Key (Stored Locally)</span>
           </div>
           <input
             type="password"
@@ -53,26 +62,31 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             onChange={(e) => onChange({ ...config, openAiApiKey: e.target.value })}
             placeholder="sk-..."
             aria-label="Custom OpenAI API Key"
-            className="min-h-[44px] w-full rounded-xl border border-white/[0.08] bg-[#141417] px-3 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/25 focus:outline-none"
+            className="min-h-[44px] w-full rounded-[12px] bg-[#2C2C2E] px-3.5 font-mono text-[13px] text-white placeholder:text-[rgba(235,235,245,0.3)] focus:outline-none focus:ring-2 focus:ring-[#0A84FF]"
           />
-          <p className="text-[11px] leading-relaxed text-zinc-500">
-            Your key is used exclusively for GPT-4o Mini (best free compatible agent), GPT-4o, and DALL-E 3.
+          <p className="text-[12px] leading-relaxed text-[rgba(235,235,245,0.5)]">
+            Saved exclusively in your browser for GPT-4o Mini, GPT-4o, DALL-E 3, and TTS.
           </p>
         </div>
       </section>
 
       <section>
-        <h3 className="px-1 pb-2 text-xs font-medium text-zinc-400">Model & Reasoning</h3>
-        <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e]">
+        <h3 className="px-3 pb-1.5 text-[12px] font-medium text-[rgba(235,235,245,0.55)]">
+          Model & Reasoning
+        </h3>
+        <div className="ios-grouped-card divide-y divide-[rgba(84,84,88,0.45)] overflow-hidden">
           <div className="flex flex-col gap-2 px-4 py-3.5">
-            <label htmlFor="admin-model-select" className="text-sm font-medium text-zinc-100">
-              Active OpenAI Model
+            <label htmlFor="admin-model-select" className="text-[15px] font-medium text-white">
+              Active Model
             </label>
             <select
               id="admin-model-select"
               value={config.model}
-              onChange={(e) => onChange({ ...config, model: e.target.value })}
-              className="min-h-[44px] w-full rounded-xl border border-white/[0.08] bg-[#141417] px-3 text-sm text-zinc-100 focus:border-white/25 focus:outline-none"
+              onChange={(e) => {
+                triggerHaptic('selection');
+                onChange({ ...config, model: e.target.value });
+              }}
+              className="min-h-[44px] w-full rounded-[12px] bg-[#2C2C2E] px-3 text-[14px] text-white focus:outline-none focus:ring-2 focus:ring-[#0A84FF]"
             >
               {MODEL_OPTIONS.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -84,19 +98,24 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
 
           <div className="px-4 py-3.5">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-sm font-medium text-zinc-100">Thinking Depth</span>
-              <span className="text-xs text-zinc-400 tabular-nums">{config.thinkingLevel}</span>
+              <span className="text-[15px] font-medium text-white">Thinking Depth</span>
+              <span className="text-[13px] text-[rgba(235,235,245,0.55)] tabular-nums">
+                {config.thinkingLevel.charAt(0) + config.thinkingLevel.slice(1).toLowerCase()}
+              </span>
             </div>
-            <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#141417] p-1">
+            <div className="grid grid-cols-4 gap-0.5 rounded-[10px] bg-black/60 p-0.5">
               {THINKING_LEVELS.map((level) => (
                 <button
                   key={level}
                   type="button"
-                  onClick={() => onChange({ ...config, thinkingLevel: level })}
-                  className={`min-h-[38px] rounded-lg text-xs font-medium transition ${
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    onChange({ ...config, thinkingLevel: level });
+                  }}
+                  className={`ios-press min-h-[36px] rounded-[8px] text-[12px] font-medium transition-colors ${
                     config.thinkingLevel === level
-                      ? 'bg-[#2c2c30] text-white shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-[#3A3A3C] text-white shadow-sm'
+                      : 'text-[rgba(235,235,245,0.6)] hover:text-white'
                   }`}
                 >
                   {level.charAt(0) + level.slice(1).toLowerCase()}
@@ -108,8 +127,10 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
       </section>
 
       <section>
-        <h3 className="px-1 pb-2 text-xs font-medium text-zinc-400">Runtime Behavior</h3>
-        <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e]">
+        <h3 className="px-3 pb-1.5 text-[12px] font-medium text-[rgba(235,235,245,0.55)]">
+          Runtime Behavior
+        </h3>
+        <div className="ios-grouped-card divide-y divide-[rgba(84,84,88,0.45)] overflow-hidden">
           {[
             {
               key: 'streaming' as const,
@@ -124,15 +145,15 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             {
               key: 'saveHistory' as const,
               label: 'Save Conversation History',
-              desc: 'Store threads and messages locally in your browser',
+              desc: 'Store threads locally on this device',
             },
           ].map((item) => {
             const checked = config[item.key];
             return (
               <div key={item.key} className="flex items-center justify-between gap-4 px-4 py-3.5">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-zinc-100">{item.label}</p>
-                  <p className="mt-0.5 text-xs text-zinc-500">{item.desc}</p>
+                  <p className="text-[15px] font-medium text-white">{item.label}</p>
+                  <p className="mt-0.5 text-[12px] text-[rgba(235,235,245,0.5)]">{item.desc}</p>
                 </div>
                 <button
                   type="button"
@@ -140,12 +161,12 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
                   aria-checked={checked}
                   aria-label={item.label}
                   onClick={() => toggleField(item.key)}
-                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
-                    checked ? 'bg-[#30d158]' : 'bg-[#39393d]'
+                  className={`relative inline-flex h-[31px] w-[51px] shrink-0 cursor-pointer items-center rounded-full p-[2px] transition-colors ${
+                    checked ? 'bg-[#30D158]' : 'bg-[#39393D]'
                   }`}
                 >
                   <span
-                    className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition-transform ${
+                    className={`inline-block h-[27px] w-[27px] transform rounded-full bg-white shadow-md transition-transform duration-200 ${
                       checked ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -158,16 +179,16 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
 
       <PWAInstallButton />
 
-      <div className="space-y-2.5 pt-1">
+      <div className="space-y-2 pt-1">
         <button
           type="button"
           disabled={isSaving}
           onClick={onSaveConfig}
-          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 text-sm font-semibold text-black transition hover:bg-zinc-200 active:scale-[0.99] disabled:opacity-60"
+          className="ios-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#0A84FF] px-4 text-[15px] font-semibold text-white transition hover:bg-[#3399FF] disabled:opacity-60"
         >
           {saveStatus === 'saved' ? (
             <>
-              <Check className="h-4 w-4" />
+              <Check className="h-4 w-4" strokeWidth={2.4} />
               <span>Settings Saved</span>
             </>
           ) : (
@@ -178,10 +199,10 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
         <button
           type="button"
           onClick={onResetBlank}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-transparent px-4 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.04] hover:text-zinc-200"
+          className="ios-press flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[14px] px-4 text-[13px] font-medium text-[#FF453A] transition hover:bg-[#FF453A]/10"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Reset to Blank Slate</span>
+          <RotateCcw className="h-3.5 w-3.5" strokeWidth={2} />
+          <span>Reset to Default</span>
         </button>
       </div>
     </div>

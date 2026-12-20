@@ -9,6 +9,7 @@ import {
   ReplyMode,
   VariationCount,
 } from '@/types/studio';
+import { IOS_SPRING, triggerHaptic } from '@/lib/haptics';
 
 interface ReplyStylePopoverProps {
   replyMode: ReplyMode;
@@ -29,14 +30,16 @@ export const ReplyStylePopover: React.FC<ReplyStylePopoverProps> = ({
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.96 }}
+      initial={{ opacity: 0, y: 12, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 8, scale: 0.96 }}
-      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-      className="absolute left-3 bottom-28 z-30 w-80 max-w-[calc(100vw-24px)] space-y-3 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#1c1c1e]/95 p-3 shadow-2xl backdrop-blur-xl sm:left-6"
+      exit={{ opacity: 0, y: 8, scale: 0.95 }}
+      transition={IOS_SPRING}
+      className="ios-vibrancy absolute left-3 bottom-32 z-30 w-80 max-w-[calc(100vw-24px)] space-y-3 overflow-hidden rounded-[22px] p-3.5 apple-bevel sm:left-6"
     >
       <div>
-        <p className="px-1 pb-1.5 text-[11px] font-medium text-zinc-400">Reply Mode</p>
+        <p className="px-1.5 pb-1.5 text-[12px] font-medium text-[rgba(235,235,245,0.6)]">
+          Reply Mode
+        </p>
         <div className="space-y-0.5" role="radiogroup" aria-label="Reply mode">
           {REPLY_MODE_OPTIONS.map((opt) => {
             const selected = replyMode === opt.id;
@@ -46,25 +49,29 @@ export const ReplyStylePopover: React.FC<ReplyStylePopoverProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                whileTap={{ scale: 0.98 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => {
                   onSelectReplyMode(opt.id);
                   onClose();
                 }}
-                className={`flex min-h-[42px] w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-colors ${
-                  selected ? 'bg-white/[0.1] text-white' : 'text-zinc-300 hover:bg-white/[0.05]'
+                className={`flex min-h-[44px] w-full items-center gap-3 rounded-[14px] px-2.5 py-1.5 text-left transition-colors ${
+                  selected ? 'bg-white/[0.1] text-white' : 'text-[rgba(235,235,245,0.8)] hover:bg-white/[0.05]'
                 }`}
               >
                 <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                    selected ? 'border-white' : 'border-zinc-500'
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                    selected ? 'border-[#0A84FF] bg-[#0A84FF]' : 'border-[rgba(235,235,245,0.3)]'
                   }`}
                 >
                   {selected && <span className="h-2 w-2 rounded-full bg-white" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-medium">{opt.label}</span>
-                  <span className="block truncate text-[11px] text-zinc-500">{opt.hint}</span>
+                  <span className="block text-[14px] font-medium tracking-[-0.01em]">
+                    {opt.label}
+                  </span>
+                  <span className="block truncate text-[12px] text-[rgba(235,235,245,0.5)]">
+                    {opt.hint}
+                  </span>
                 </span>
               </motion.button>
             );
@@ -72,9 +79,11 @@ export const ReplyStylePopover: React.FC<ReplyStylePopoverProps> = ({
         </div>
       </div>
 
-      <div className="border-t border-white/[0.06] pt-2.5">
-        <p className="px-1 pb-1.5 text-[11px] font-medium text-zinc-400">Comment Length</p>
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#141417] p-1">
+      <div className="ios-hairline-t pt-3">
+        <p className="px-1.5 pb-1.5 text-[12px] font-medium text-[rgba(235,235,245,0.6)]">
+          Comment Length
+        </p>
+        <div className="grid grid-cols-3 gap-0.5 rounded-[10px] bg-black/60 p-0.5">
           {COMMENT_LENGTH_OPTIONS.map((opt) => {
             const active = styleOptions.commentLength === opt.id;
             return (
@@ -82,11 +91,14 @@ export const ReplyStylePopover: React.FC<ReplyStylePopoverProps> = ({
                 key={opt.id}
                 type="button"
                 title={opt.hint}
-                onClick={() =>
-                  onChangeStyleOptions({ ...styleOptions, commentLength: opt.id })
-                }
-                className={`min-h-[34px] rounded-lg px-2 text-xs font-medium transition-colors ${
-                  active ? 'bg-[#2c2c30] text-white' : 'text-zinc-400 hover:text-zinc-200'
+                onClick={() => {
+                  triggerHaptic('selection');
+                  onChangeStyleOptions({ ...styleOptions, commentLength: opt.id });
+                }}
+                className={`ios-press min-h-[34px] rounded-[8px] px-2 text-[13px] font-medium transition-colors ${
+                  active
+                    ? 'bg-[#3A3A3C] text-white shadow-sm'
+                    : 'text-[rgba(235,235,245,0.6)] hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -94,26 +106,29 @@ export const ReplyStylePopover: React.FC<ReplyStylePopoverProps> = ({
             );
           })}
         </div>
-        <p className="px-1 pt-1 text-[11px] text-zinc-500">
+        <p className="px-1.5 pt-1.5 text-[12px] text-[rgba(235,235,245,0.48)]">
           {COMMENT_LENGTH_OPTIONS.find((o) => o.id === styleOptions.commentLength)?.hint}
         </p>
       </div>
 
-      <div className="border-t border-white/[0.06] pt-2.5">
-        <div className="flex items-center justify-between gap-3 px-1">
-          <span className="text-xs font-medium text-zinc-300">Variations</span>
-          <div className="flex items-center gap-1 rounded-xl bg-[#141417] p-1">
+      <div className="ios-hairline-t pt-3">
+        <div className="flex items-center justify-between gap-3 px-1.5">
+          <span className="text-[14px] font-medium text-white">Variations</span>
+          <div className="flex items-center gap-0.5 rounded-[10px] bg-black/60 p-0.5">
             {VARIATIONS.map((count) => {
               const active = styleOptions.variationCount === count;
               return (
                 <button
                   key={count}
                   type="button"
-                  onClick={() =>
-                    onChangeStyleOptions({ ...styleOptions, variationCount: count })
-                  }
-                  className={`min-h-[30px] min-w-[34px] rounded-lg text-xs font-medium tabular-nums transition-colors ${
-                    active ? 'bg-[#2c2c30] text-white' : 'text-zinc-400 hover:text-zinc-200'
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    onChangeStyleOptions({ ...styleOptions, variationCount: count });
+                  }}
+                  className={`ios-press min-h-[32px] min-w-[36px] rounded-[8px] text-[13px] font-medium tabular-nums transition-colors ${
+                    active
+                      ? 'bg-[#3A3A3C] text-white shadow-sm'
+                      : 'text-[rgba(235,235,245,0.6)] hover:text-white'
                   }`}
                 >
                   {count}
@@ -124,23 +139,24 @@ export const ReplyStylePopover: React.FC<ReplyStylePopoverProps> = ({
         </div>
       </div>
 
-      <div className="border-t border-white/[0.06] pt-2.5">
-        <div className="flex items-center justify-between gap-3 px-1">
-          <span className="text-xs font-medium text-zinc-300">Use emojis?</span>
+      <div className="ios-hairline-t pt-3">
+        <div className="flex items-center justify-between gap-3 px-1.5">
+          <span className="text-[14px] font-medium text-white">Use Emojis</span>
           <button
             type="button"
             role="switch"
             aria-checked={styleOptions.useEmojis}
             aria-label="Use emojis"
-            onClick={() =>
-              onChangeStyleOptions({ ...styleOptions, useEmojis: !styleOptions.useEmojis })
-            }
-            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
-              styleOptions.useEmojis ? 'bg-[#30d158]' : 'bg-[#39393d]'
+            onClick={() => {
+              triggerHaptic('light');
+              onChangeStyleOptions({ ...styleOptions, useEmojis: !styleOptions.useEmojis });
+            }}
+            className={`relative inline-flex h-[31px] w-[51px] shrink-0 cursor-pointer items-center rounded-full p-[2px] transition-colors ${
+              styleOptions.useEmojis ? 'bg-[#30D158]' : 'bg-[#39393D]'
             }`}
           >
             <span
-              className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition-transform ${
+              className={`inline-block h-[27px] w-[27px] transform rounded-full bg-white shadow-md transition-transform duration-200 ${
                 styleOptions.useEmojis ? 'translate-x-5' : 'translate-x-0'
               }`}
             />

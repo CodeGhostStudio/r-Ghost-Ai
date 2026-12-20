@@ -5,13 +5,16 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'r/Ghost Ai',
     short_name: 'r/Ghost Ai',
-    description: 'r/Ghost Ai — Apple-styled full-screen PWA chatbot with custom system structure, human-voice personas, and Firebase backend.',
+    description:
+      'r/Ghost Ai — Full-screen iOS-styled PWA chatbot with custom system structure, human-voice personas, and local privacy.',
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    orientation: 'portrait-primary',
-    background_color: '#0d0d10',
-    theme_color: '#0d0d10',
+    display_override: ['standalone', 'minimal-ui'],
+    orientation: 'portrait',
+    background_color: '#000000',
+    theme_color: '#000000',
+    categories: ['productivity', 'utilities'],
     icons: [
       {
         src: '/pwa-192x192.png',

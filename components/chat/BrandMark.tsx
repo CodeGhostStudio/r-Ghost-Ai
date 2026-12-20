@@ -1,16 +1,43 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 
-export const BrandMark: React.FC<{ className?: string }> = ({ className = 'h-9 w-9' }) => (
-  <svg
-    viewBox="0 0 64 64"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M23 14L13 33H33L39 22H27L31 14H23Z" fill="currentColor" />
-    <path d="M31 28L23 44H50L56 33H37L40 28H31Z" fill="currentColor" />
-  </svg>
-);
+const HOTLINK_URL = 'https://i.ibb.co/KpTdXCPP/1635.png';
+const FALLBACK_ICON_URL = '/pwa-512x512.png';
+
+export const BrandMark: React.FC<{ className?: string; linked?: boolean }> = ({
+  className = 'h-16 w-16',
+  linked = true,
+}) => {
+  const [src, setSrc] = useState(HOTLINK_URL);
+
+  const img = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt="r/Ghost Ai app icon"
+      referrerPolicy="no-referrer"
+      onError={() => {
+        if (src !== FALLBACK_ICON_URL) setSrc(FALLBACK_ICON_URL);
+      }}
+      className={`${className} rounded-[22%] object-cover select-none`}
+      draggable={false}
+    />
+  );
+
+  if (!linked) {
+    return img;
+  }
+
+  return (
+    <a
+      href="https://ibb.co/39g27t33"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="r/Ghost Ai"
+      className="inline-flex shrink-0 items-center justify-center rounded-[22%] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B2B]"
+    >
+      {img}
+    </a>
+  );
+};

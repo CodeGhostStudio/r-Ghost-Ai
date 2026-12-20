@@ -2,14 +2,9 @@
 
 import React, { useRef } from 'react';
 import { motion } from 'motion/react';
-import {
-  Bold,
-  Code2,
-  List,
-  Paperclip,
-  X,
-} from 'lucide-react';
+import { Bold, Code2, List, Paperclip, X } from 'lucide-react';
 import { MediaGenerationKind, MediaOptions } from '@/types/studio';
+import { IOS_EASE, triggerHaptic } from '@/lib/haptics';
 
 export type FormatKind = 'code' | 'bold' | 'list';
 
@@ -43,12 +38,14 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
         referenceImageMimeType: file.type || 'image/png',
         referenceImageName: file.name,
       });
+      triggerHaptic('success');
     };
     reader.readAsDataURL(file);
     e.target.value = '';
   };
 
   const clearReference = () => {
+    triggerHaptic('selection');
     onChangeMediaOptions({
       ...mediaOptions,
       referenceImageData: undefined,
@@ -58,9 +55,9 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
   };
 
   return (
-    <div className="mb-2 space-y-2 px-1">
+    <div className="mb-2 space-y-2 px-0.5">
       {generationKind === 'chat' && (
-        <div className="flex items-center gap-1" role="toolbar" aria-label="Prompt formatting">
+        <div className="flex items-center gap-1.5" role="toolbar" aria-label="Prompt formatting">
           {[
             { id: 'code' as const, label: 'Code Block', icon: Code2 },
             { id: 'bold' as const, label: 'Bold', icon: Bold },
@@ -71,13 +68,12 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
               <motion.button
                 key={item.id}
                 type="button"
-                whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => onApplyFormat(item.id)}
                 aria-label={item.label}
-                className="flex min-h-[32px] items-center gap-1.5 rounded-xl border border-white/[0.06] bg-[#161619] px-2.5 text-[11px] font-medium text-zinc-400 transition-colors hover:border-white/[0.12] hover:bg-[#1e1e23] hover:text-zinc-100"
+                className="flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#1C1C1E] px-3 text-[12px] font-medium text-[rgba(235,235,245,0.72)] transition-colors hover:bg-[#2C2C2E] hover:text-white"
               >
-                <Icon className="h-3.5 w-3.5" strokeWidth={1.85} />
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
                 <span className="whitespace-nowrap">{item.label}</span>
               </motion.button>
             );
@@ -89,21 +85,22 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
         <motion.div
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.16 }}
-          className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.06] bg-[#141417] px-2.5 py-2 text-[11px]"
+          transition={{ duration: 0.18, ease: IOS_EASE }}
+          className="flex flex-wrap items-center gap-1.5 rounded-[16px] bg-[#1C1C1E] px-2.5 py-2 text-[12px]"
         >
           {generationKind === 'image' && (
             <>
               <select
                 aria-label="Image model"
                 value={mediaOptions.imageModel}
-                onChange={(e) =>
+                onChange={(e) => {
+                  triggerHaptic('selection');
                   onChangeMediaOptions({
                     ...mediaOptions,
                     imageModel: e.target.value as MediaOptions['imageModel'],
-                  })
-                }
-                className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
+                  });
+                }}
+                className="min-h-[34px] rounded-[10px] bg-[#2C2C2E] px-2.5 text-white focus:outline-none"
               >
                 <option value="dall-e-3">DALL-E 3</option>
                 <option value="dall-e-2">DALL-E 2</option>
@@ -112,13 +109,14 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
               <select
                 aria-label="Image aspect ratio"
                 value={mediaOptions.aspectRatio}
-                onChange={(e) =>
+                onChange={(e) => {
+                  triggerHaptic('selection');
                   onChangeMediaOptions({
                     ...mediaOptions,
                     aspectRatio: e.target.value as MediaOptions['aspectRatio'],
-                  })
-                }
-                className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
+                  });
+                }}
+                className="min-h-[34px] rounded-[10px] bg-[#2C2C2E] px-2.5 text-white focus:outline-none"
               >
                 <option value="1:1">1:1 Square</option>
                 <option value="16:9">16:9 Widescreen</option>
@@ -129,19 +127,20 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
 
           {generationKind === 'video' && (
             <>
-              <span className="rounded-lg bg-white/[0.06] px-2 py-1 font-medium text-zinc-200">
-                OpenAI Video Gen
+              <span className="px-2 py-1 font-medium text-[rgba(235,235,245,0.75)]">
+                Video
               </span>
               <select
                 aria-label="Video aspect ratio"
                 value={mediaOptions.aspectRatio === '9:16' ? '9:16' : '16:9'}
-                onChange={(e) =>
+                onChange={(e) => {
+                  triggerHaptic('selection');
                   onChangeMediaOptions({
                     ...mediaOptions,
                     aspectRatio: e.target.value as MediaOptions['aspectRatio'],
-                  })
-                }
-                className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
+                  });
+                }}
+                className="min-h-[34px] rounded-[10px] bg-[#2C2C2E] px-2.5 text-white focus:outline-none"
               >
                 <option value="16:9">16:9</option>
                 <option value="9:16">9:16</option>
@@ -149,13 +148,14 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
               <select
                 aria-label="Video duration"
                 value={mediaOptions.videoDuration}
-                onChange={(e) =>
+                onChange={(e) => {
+                  triggerHaptic('selection');
                   onChangeMediaOptions({
                     ...mediaOptions,
                     videoDuration: e.target.value as MediaOptions['videoDuration'],
-                  })
-                }
-                className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
+                  });
+                }}
+                className="min-h-[34px] rounded-[10px] bg-[#2C2C2E] px-2.5 text-white focus:outline-none"
               >
                 <option value="5s">5s</option>
                 <option value="10s">10s</option>
@@ -168,16 +168,17 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
             <select
               aria-label="Audio TTS model"
               value={mediaOptions.audioModel}
-              onChange={(e) =>
+              onChange={(e) => {
+                triggerHaptic('selection');
                 onChangeMediaOptions({
                   ...mediaOptions,
                   audioModel: e.target.value as MediaOptions['audioModel'],
-                })
-              }
-              className="min-h-[30px] rounded-lg bg-[#1e1e22] px-2.5 text-zinc-200 focus:outline-none"
+                });
+              }}
+              className="min-h-[34px] rounded-[10px] bg-[#2C2C2E] px-2.5 text-white focus:outline-none"
             >
-              <option value="tts-1">OpenAI TTS · Standard</option>
-              <option value="tts-1-hd">OpenAI TTS · HD</option>
+              <option value="tts-1">TTS · Standard</option>
+              <option value="tts-1-hd">TTS · HD</option>
             </select>
           )}
 
@@ -193,17 +194,20 @@ export const MediaToolbar: React.FC<MediaToolbarProps> = ({
             <button
               type="button"
               onClick={clearReference}
-              className="ml-auto flex min-h-[30px] max-w-[160px] items-center gap-1 rounded-lg bg-white/[0.08] px-2.5 text-zinc-200 hover:bg-white/[0.14]"
+              className="ios-press ml-auto flex min-h-[34px] max-w-[160px] items-center gap-1 rounded-[10px] bg-[#2C2C2E] px-2.5 text-white hover:bg-[#3A3A3C]"
               title="Remove reference image"
             >
               <span className="truncate">{mediaOptions.referenceImageName}</span>
-              <X className="h-3 w-3 shrink-0 text-zinc-400" />
+              <X className="h-3.5 w-3.5 shrink-0 text-[rgba(235,235,245,0.6)]" />
             </button>
           ) : (
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="ml-auto flex min-h-[30px] items-center gap-1.5 rounded-lg bg-white/[0.06] px-2.5 text-zinc-300 transition-colors hover:bg-white/[0.12] hover:text-white"
+              onClick={() => {
+                triggerHaptic('light');
+                fileInputRef.current?.click();
+              }}
+              className="ios-press ml-auto flex min-h-[34px] items-center gap-1.5 rounded-[10px] bg-[#2C2C2E] px-3 font-medium text-[#0A84FF] transition-colors hover:bg-[#3A3A3C]"
             >
               <Paperclip className="h-3.5 w-3.5" />
               <span>Ref Image</span>
