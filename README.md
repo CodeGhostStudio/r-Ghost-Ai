@@ -1,59 +1,49 @@
-# r/Ghost Ai 👻
+# r/Ghost Ai
 
-> A high-performance, full-screen Apple iOS-styled PWA AI chatbot built with **Next.js 15 App Router**, **Tailwind CSS**, and **OpenAI** (supporting **GPT-4o Mini**, **GPT-4o**, **DALL-E 3**, and **OpenAI TTS**), featuring local privacy (`localStorage`), human-voice personas, and a built-in Reddit post & reply tracker.
+> An Apple-iOS-styled, privacy-first PWA chatbot for chat, image and audio creation, custom personas, and Reddit drafting.
 
----
+## About
 
-## ✨ Key Features
+**r/Ghost Ai** is a full-screen, mobile-first AI workspace built for fast, personalized conversations and creative generation. It combines a native iOS-inspired interface with OpenAI chat, DALL-E 3 image generation, text-to-speech, configurable human-style personas, browser-local storage, and a Reddit reply tracker.
 
-- **Apple iOS PWA & Design System**: Full-screen standalone native iOS appearance with OLED black surfaces (`#000000`), frosted glass vibrancy blurs (`backdrop-filter`), SF Pro typography, 0.5px hairlines, and tactile haptic vibration feedback.
-- **BYOK (Bring Your Own Key)**: Secure browser-based OpenAI API key entry in Admin Settings.
-- **Multimodal Creation Modes**: Seamlessly switch between **Chat**, **Image Generation (DALL-E 3)**, **Video Generation**, and **Audio TTS (Alloy)** from the `+` composer menu.
-- **Human-Voice & Custom Personas**: Fine-tune bot tone, conciseness, formality, creativity, and system structural rules.
-- **Reddit Reply Tracker**: Track subreddit posts, draft responses, and monitor engagement directly inside your sidebar.
-- **Zero Configuration Local Storage**: All chats, settings, and personas are stored locally in your browser (`localStorage`) for absolute privacy and zero backend provisioning friction.
+- Try the live app: https://rghostai.vercel.app
+- Source: https://github.com/CodeGhostStudio/r-Ghost-Ai
+- License: MIT
 
----
+## Reddit launch post
 
-## 🚀 Getting Started Locally
+See [`REDDIT_LAUNCH.md`](./REDDIT_LAUNCH.md) for ready-to-publish title, body, and community description copy.
+
+## Features
+
+- **Apple iOS PWA & Design System**: Full-screen standalone experience with OLED surfaces, frosted-glass effects, SF Pro typography, hairline borders, and tactile haptic feedback.
+- **Bring Your Own Key**: Enter an OpenAI API key in Admin Settings for browser-based use.
+- **Multimodal Creation**: Chat, DALL-E 3 image generation, and OpenAI text-to-speech from the composer menu.
+- **Human-Voice & Custom Personas**: Adjust tone, conciseness, formality, creativity, and system instructions.
+- **Reddit Reply Tracker**: Save tracked posts, draft replies, and monitor engagement from the sidebar.
+- **Local-First Storage**: Chats, settings, and personas are stored in `localStorage` in the browser.
+
+## Getting Started Locally
 
 ### Prerequisites
-- Node.js 18+ or Bun installed on your machine.
 
-### Installation & Run
+- Node.js 18+ or Bun
 
-1. Clone or fork the repository:
-   ```bash
-   git clone https://github.com/your-username/r-ghost-ai.git
-   cd r-ghost-ai
-   ```
+### Installation
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+```bash
+git clone https://github.com/CodeGhostStudio/r-Ghost-Ai.git
+cd r-Ghost-Ai
+npm install
+npm run dev
+```
 
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
+Open http://localhost:3000 in your browser.
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Deployment
 
----
+Deploy with Vercel or another Node.js host that supports Next.js API routes. The app can use an environment-level `OPENAI_API_KEY`, or users can enter their own key in **Admin Settings**.
 
-## 🌍 Deployment
+## License
 
-### Deploy to Vercel (Recommended)
-1. Push your repository to GitHub.
-2. Import the project into [Vercel](https://vercel.com).
-3. (Optional) Set your `OPENAI_API_KEY` in Vercel Environment Variables, or enter your key directly in the app's **Admin Settings**.
-4. Click **Deploy**.
-
-### Deploy to Cloudflare Pages / Static Hosts
-This app runs on Next.js App Router with API routes (`/api/chat`, `/api/media`). For Cloudflare Pages, use the `@cloudflare/next-on-pages` adapter or deploy directly to Vercel / Node.js hosting platforms for full API route support.
-
----
-
-## 📜 License
-MIT License. Feel free to fork, clone, and build upon r/Ghost Ai!
+MIT License. Feel free to fork, clone, and build upon r/Ghost Ai.
